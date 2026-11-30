@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MiFutbolito - Acta Digital</title>
+    <meta name="description" content="Acta Digital - Gestión de partidos, actas y plantillas para árbitros de fútbol amateur.">
+    <meta name="theme-color" content="#570F2E">
+
+    <link rel="icon" type="image/png" href="./favicon.png">
+
+    <!-- Fuentes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="Style.css">
+    
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.5/dist/cdn.min.js"></script>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo" aria-label="Acta Digital">
+            <h1>Acta<span>DIGITAL</span></h1>
+        </div>
+        <div class="usuario-panel">
+            <span id="userBadge" class="badge">Árbitro: Alonsin</span>
+            <button type="button" id="cambiarRol">Cerrar Sesión</button>
+        </div>
+        <div class="acceso-panel">
+            <button type="button" id="btnRegistro">Crear Cuenta</button>
+            <button type="button" id="btnLogin">Iniciar Sesión</button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- ============ REGISTRO ============ -->
+        <section id="VistaRegistro" class="vista-content">
+            <div class="bienvenida-header">
+                <h2>Registro de Árbitro</h2>
+                <p class="subtitulo-bienvenida">Ingrese sus datos para registrarse</p>
+            </div> 
+            <p id="errorRegistro" class="error-message" role="alert" hidden>No se pudo conectar con el servidor.</p>
+            <div class="card-form">
+                <form id="formRegistro">
+                    <div class="form-group">
+                        <label for="inputUsuarioRegistro">Usuario</label>
+                        <input type="text" id="inputUsuarioRegistro" name="usuario" minlength="3" placeholder="Ingrese su usuario" autocomplete="username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="inputPasswordRegistro">Contraseña (mínimo 8 caracteres)</label>
+                        <input type="password" id="inputPasswordRegistro" name="password" minlength="8" placeholder="Ingrese su contraseña" autocomplete="new-password" required>
+                    </div>
+
+                    <button type="submit" class="btn-guardar">Registrarse</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ============ LOGIN ============ -->
+        <section id="VistaInicioSesión" class="vista-content active">
+            <div class="bienvenida-header">
+                <h2>Bienvenido a Acta Digital</h2>
+                <p class="subtitulo-bienvenida">Inicia sesión para continuar</p>
+            </div> 
+            <p id="errorLogin" class="error-message" role="alert" hidden>No se pudo conectar con el servidor.</p>
+            <div class="card-form">
+                <form id="formLogin">
+                    <div class="form-group">
+                        <label for="inputUsuario">Usuario</label>
+                        <input type="text" id="inputUsuario" name="usuario" placeholder="Ingrese su usuario" autocomplete="username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="inputPassword">Contraseña</label>
+                        <input type="password" id="inputPassword" name="password" placeholder="Ingrese su contraseña" autocomplete="current-password" required>
+                    </div>
+
+                    <button type="submit" class="btn-guardar">Iniciar Sesión</button>
+                </form>
+            </div>
+            
+            <div x-data="{mostrarAyuda: false}" style="margin-top: 30px; display:flex; flex-direction: column; align-items:center; text-align:center;">
+                <button type="button" @click="mostrarAyuda = !mostrarAyuda" class="btn-ayuda" style="background: transparent; border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 16px; border-radius: 8px; cursor: pointer;">
+                    <span x-text="mostrarAyuda ? 'Ocultar Ayuda' : '¿Necesitas Ayuda?'"></span>
+                </button>
+
+                <div x-show="mostrarAyuda" x-cloak x-transition style="margin-top: 10px; padding: 10px; background: rgba(255,255,255,0.08); border-radius: 6px;">
+                    <p style="margin: 0;">Soporte Técnico: <strong>Proyectada@miProyectada.cl</strong></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ MENÚ ÁRBITRO ============ -->
+        <section id="VistaMenuArbitro" class="vista-content">
+            <div class="bienvenida-header">
+                <h2 id="saludoUsuario">¡Hola, Bienvenido!</h2>
+                <p class="subtitulo-bienvenida">Selecciona una opción para comenzar</p>
+            </div> 
+
+            <div class="grid-menu-hub">
+                <div class="hub-card" id="btnHubCrearPartido" role="button" tabindex="0">
+                    <span class="hub-texto">Crear Partidos</span>
+                </div>
+                <div class="hub-card" id="btnHubEnVivo" role="button" tabindex="0">
+                    <span class="hub-texto">Partido en Vivo</span>
+                </div>
+                <div class="hub-card" id="btnHubPartidos" role="button" tabindex="0">
+                    <span class="hub-texto">Ver Partidos</span>
+                </div>
+                <div class="hub-card" id="btnHubActas" role="button" tabindex="0">
+                    <span class="hub-texto">Historial de Actas</span>
+                </div>
+                <div class="hub-card" id="btnHubEquipos" role="button" tabindex="0">
+                    <span class="hub-texto">Equipos y Jugadores</span>
+                </div>
+                <div class="hub-card" id="btnHubConfig" role="button" tabindex="0">
+                    <span class="hub-texto">Configuración</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ MENÚ ADMIN ============ -->
+        <section id="VistaMenuAdmin" class="vista-content">
+            <div class="bienvenida-header">
+                <h2>Panel de Administración</h2>
+                <p class="subtitulo-bienvenida">Control Central del Torneo y Árbitros</p>
+            </div>
+            <div class="grid-menu-hub">
+                <div class="hub-card card-admin" id="btnAdminPartidos" role="button" tabindex="0">
+                    <span class="hub-texto">Supervisar Partidos</span>
+                </div>
+                <div class="hub-card card-admin" id="btnAdminArbitros" role="button" tabindex="0">
+                    <span class="hub-texto">Cuerpo Arbitral</span>
+                </div>
+                <div class="hub-card card-admin" id="btnAdminActas" role="button" tabindex="0">
+                    <span class="hub-texto">Auditar Actas</span>
+                </div>
+                <div class="hub-card card-admin card-admin-peligro" id="btnAdminReset" role="button" tabindex="0">
+                    <span class="hub-texto">Resetear Torneo</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ NUEVO PARTIDO ============ -->
+        <section id="VistaNuevoPartido" class="vista-content" x-data="">
+            <div class="card-form">
+                <button type="button" class="btn-volver">Volver al menú</button>
+                <h2>Crear Nuevo Partido</h2>
+                <form id="formNuevoPartido">
+                    <div class="form-group">
+                        <label for="selectLocal">Equipo Local</label>
+                        <select id="selectLocal" required>
+                            <option value="">Seleccione Equipo Local</option>
+                            <template x-for="equipo in $store.equipos.lista" :key="equipo.id">
+                                <option :value="equipo.nombre" x-text="equipo.nombre"></option>
+                            </template>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="selectVisitante">Equipo Visitante</label>
+                        <select id="selectVisitante" required>
+                            <option value="">Seleccione Equipo Visitante</option>
+                            <template x-for="equipo in $store.equipos.lista" :key="equipo.id">
+                                <option :value="equipo.nombre" x-text="equipo.nombre"></option>
+                            </template>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="inputFecha">Fecha y Hora</label>
+                        <input type="datetime-local" id="inputFecha" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="inputLugar">Estadio / Cancha</label>
+                        <input type="text" id="inputLugar" placeholder="Ej: Estadio Monumental" required>
+                    </div>
+
+                    <button type="submit" class="btn-guardar">Crear Partido</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ============ PARTIDO EN VIVO ============ -->
+        <section id="VistaEnVivo" class="vista-content">
+            <button type="button" class="btn-volver">Volver al menú</button>
+            <div class="tablero-contenedor">
+                <div class="card-marcador">
+                    <span id="periodoPartido" class="badge-tiempo">En Vivo</span>
+                    <h2 id="cronometroPartido">00:00</h2>
+                    <p id="infoPartidoMini" class="info-partido-mini">Local • Estadio • Visita</p>
+                </div>
+
+                <div class="marcador-equipos">
+                    <div class="equipo-marcador">
+                        <h3 id="marcadorLocalNombre">Equipo Local</h3>
+                        <div class="marcador-goles" id="golesLocal">0</div>
+                    </div>
+                    <span class="marcador-separador">:</span>
+                    <div class="equipo-marcador">
+                        <h3 id="marcadorVisitaNombre">Equipo Visitante</h3>
+                        <div class="marcador-goles" id="golesVisita">0</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="acciones-partido">
+                <button type="button" id="btnGol" class="btn-accion">Gol</button>
+                <button type="button" id="btnCambio" class="btn-accion btn-Cambio">Cambio</button>
+                <button type="button" id="btnAmarilla" class="btn-accion btn-Amarilla">Tarjeta Amarilla</button>
+                <button type="button" id="btnRoja" class="btn-accion btn-Roja">Tarjeta Roja</button>
+                <button type="button" id="btnFinalizarPartido" class="btn-FinalizarPartido">Finalizar Partido</button>
+            </div>
+
+            <div class="historial-eventos">
+                <h3>Incidencias del Partido</h3>
+                <ul id="ListaEventos" class="Lista-eventos" aria-live="polite">
+                    <li class="Evento-vacio">No hay incidencias registradas</li>
+                </ul>
+            </div>
+
+            <!-- Modales -->
+            <div id="modalGol" class="modal-overlay" role="dialog" aria-modal="true" style="display: none;">
+                <div class="modal-contenido">
+                    <h3>¿Quién anotó el Gol?</h3>
+                    <div class="modal-botones-equipos">
+                        <button type="button" id="btnGolLocal" class="btn-modal-equipo">Equipo Local</button>
+                        <button type="button" id="btnGolVisita" class="btn-modal-equipo">Equipo Visitante</button>
+                    </div>
+                    <button type="button" id="btnCancelarGol" class="btn-modal-cancelar">Cancelar</button>
+                </div>
+            </div>
+
+            <div id="modalTarjeta" class="modal-overlay" role="dialog" aria-modal="true" style="display: none;">
+                <div class="modal-contenido">
+                    <h3 id="tituloModalTarjeta">Tarjeta Amarilla</h3>
+                    <div class="form-group" style="margin-bottom: 18px; text-align: left;">
+                        <label for="inputJugadorTarjeta" style="font-size: 0.8rem;">Jugador (Nombre o N°)</label>
+                        <input type="text" id="inputJugadorTarjeta" placeholder="Ej: Vidal o N°8">
+                    </div>
+                    <div class="modal-botones-equipos">
+                        <button type="button" id="btnTarjetaLocal" class="btn-modal-equipo">Equipo Local</button>
+                        <button type="button" id="btnTarjetaVisita" class="btn-modal-equipo">Equipo Visitante</button>
+                    </div>
+                    <button type="button" id="btnCancelarTarjeta" class="btn-modal-cancelar">Cancelar</button>
+                </div>
+            </div>
+
+            <div id="modalCambio" class="modal-overlay" role="dialog" aria-modal="true" style="display: none;">
+                <div class="modal-contenido">
+                    <h3>Sustitución de Jugador</h3>
+                    <div class="form-group" style="margin-bottom: 12px; text-align: left;">
+                        <label for="inputJugadorSale" style="font-size: 0.8rem;">Jugador que sale (Nombre o N°)</label>
+                        <input type="text" id="inputJugadorSale" placeholder="Ej: Vidal o N°7"> 
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 18px; text-align: left;">
+                        <label for="inputJugadorEntra" style="font-size: 0.8rem;">Jugador que entra (Nombre o N°)</label>
+                        <input type="text" id="inputJugadorEntra" placeholder="Ej: Vidal o N°7">
+                    </div>
+
+                    <div class="modal-botones-equipos">
+                        <button type="button" id="btnCambioLocal" class="btn-modal-equipo">Equipo Local</button>
+                        <button type="button" id="btnCambioVisita" class="btn-modal-equipo">Equipo Visitante</button>
+                    </div>
+                    <button type="button" id="btnCancelarCambio" class="btn-modal-cancelar">Cancelar</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ EQUIPOS ============ -->
+        <section id="VistaEquipos" class="vista-content" x-data="equipos()">
+            <button type="button" class="btn-volver">Volver al menú</button>
+            <h2>Plantillas de Equipos y Jugadores</h2>
+            
+            <input type="text" x-model="busqueda" id="inputBuscarEquipo" placeholder="Buscar equipo o jugador" aria-label="Buscar equipo o jugador">
+            
+            <p x-show="$store.equipos.cargando">Cargando equipos...</p>
+            <p x-show="$store.equipos.error" style="color: var(--accent-red);">Se ha producido un error al cargar.</p>
+            <p x-show="!$store.equipos.cargando && !$store.equipos.error && equiposFiltrados.length === 0">No se encontraron equipos o jugadores</p>
+
+            <div id="contenedorEquipos" class="grid-equipos">
+                <template x-for="equipo in equiposFiltrados" :key="equipo.id">
+                    <details class="equipo-acordeon">
+                        <summary class="equipo-summary">
+                            <span class="nombre-club" x-text="equipo.nombre"></span>
+                            <span class="badge-total" x-text="equipo.jugadores.length + ' Jugadores'"></span>
+                        </summary>
+                        <div class="tabla-contenedor">
+                            <table class="tabla-Jugadores">
+                                <thead>
+                                    <tr>
+                                        <th class="col-numero">#</th>
+                                        <th class="col-nombre">Nombre del Jugador</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template x-for="(jugador, index) in equipo.jugadores" :key="index">
+                                        <tr>
+                                            <td class="col-numero" x-text="index + 1"></td>
+                                            <td class="col-nombre" x-text="jugador"></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                </template>
+            </div>
+
+            <div class="card-form" style="margin-top: 30px;">
+                <h3>Registrar nuevo Club</h3>
+                <form @submit.prevent="agregarEquipo()">
+                    <div class="form-group">
+                        <label for="nuevoNombre">Nombre del Club</label>
+                        <input type="text" id="nuevoNombre" x-model="nuevoNombre" placeholder="Ej: Santiago Wanderers" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nuevosJugadores">Jugadores iniciales (separar por comas)</label>
+                        <input type="text" id="nuevosJugadores" x-model="nuevosJugadores" placeholder="Ej: Carlos Díaz, Marcelo Vásquez" required>
+                    </div>
+                    
+                    <p x-show="mensajeError" style="color: #ff4444; font-weight: bold;" x-text="mensajeError"></p>
+                    <p x-show="mensajeExito" style="color: #16a34a; font-weight: bold;" x-text="mensajeExito"></p>
+
+                    <button type="submit" class="btn-guardar">Agregar Club</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ============ PARTIDOS ============ -->
+        <section id="VistaPartidos" class="vista-content">
+            <div class="card-form">
+                <button type="button" class="btn-volver">Volver al menú</button>
+                <h2>Partidos Registrados</h2>
+                <div id="contenedorPartidos" class="grid-partidos">
+                    <ul id="listaPartidos" class="lista-partidos">
+                        <!-- JS inserta los partidos aquí -->
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ CONFIGURACIÓN ============ -->
+        <section id="VistaConfig" class="vista-content">
+            <button type="button" class="btn-volver">Volver al menú</button>
+            <h2>Configuración</h2>
+
+            <div class="config-card">
+                <h3>Preferencias</h3>
+                <div class="config-opcion">
+                    <label for="nombreArbitro">Nombre del árbitro</label>
+                    <input type="text" id="nombreArbitro" value="Alonsin">
+                </div>
+
+                <div class="config-opcion">
+                    <label for="notificaciones">Notificaciones</label>
+                    <input type="checkbox" id="notificaciones" checked>
+                </div>
+
+                <div class="config-opcion">
+                    <label for="sonido">Sonido de incidencias</label>
+                    <input type="checkbox" id="sonido" checked>
+                </div>
+
+                <button type="button" id="btnGuardarConfig" class="btn-guardar">Guardar cambios</button>
+            </div>
+        </section>
+
+        <!-- ============ ACTAS ============ -->
+        <section id="VistaActas" class="vista-content">
+            <button type="button" class="btn-volver">Volver al menú</button>
+            <h2>Historial de Actas</h2>
+            <div id="contenedorActas" class="grid-actas"></div>
+        </section>
+
+    </main>
+
+    <!-- Contenedor para notificaciones flotantes (Toasts) -->
+    <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Scripts de la aplicación -->
+    <script src="Carpeta.js/app.js"></script>
+    <script src="Carpeta.js/login.js"></script>
+    <script src="Carpeta.js/registro.js"></script>
+    <script src="Carpeta.js/equipos.js"></script>
+    <script src="Carpeta.js/partidos.js"></script>
+    <script src="Carpeta.js/PartidosEnVivo.js"></script>
+    <script src="Carpeta.js/actas.js"></script>
+</body>
+</html>
