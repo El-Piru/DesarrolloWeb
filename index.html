@@ -15,7 +15,7 @@
         </div>
         <div class="usuario-panel">
             <span id="userBadge" class="badge">Árbitro: Alonsin</span>
-            <button id="cambiarRol">Cerrar Sesión</button>
+            <button id="cerrarSesion">Cerrar Sesión</button>
         </div>
         <div class="acceso-panel">
             <button type="button" id="btnRegistro">Crear Cuenta</button>
@@ -55,7 +55,7 @@
                 <h2>Bienvenido a Acta Digital</h2>
                 <p class="subtitulo-bienvenida">Inicia sesión para continuar</p>
             </div> 
-            <p id="errorLogin" class="error-message" hidden>No se pudo conectar con el servidor. Inténtelo más tarde</p>
+            <p id="errorLogin" class="error-message" hidden>No se pudo conectar con la API. Inténtelo más tarde</p>
             <div class="card-form">
                 <form id="formLogin">
                     <div class="form-group">
@@ -390,6 +390,15 @@
         </button>
 
     </div>
+    <div class="config-card zona-peligro">
+        <h3>Eliminar Cuenta</h3>
+        <p class="aviso-peligro">Se eliminará permanentemente su cuenta y todos sus datos. Acción no reversible.</p>
+        <div class="config-opcion">
+            <label for="inputClaveEliminar">Tu contraseña</label>
+            <input type="password" id="inputClaveEliminar" autocomplete="new-password">
+        </div>
+        <button type="button" id="inputEliminarCuenta" class="btn-eliminar-cuenta">Eliminar mi Cuenta</button>
+    </div>
 
 </section>
 
@@ -397,6 +406,12 @@
     <button type="button" class="btn-volver">Volver al menú</button>
     <h2>Bievenido al Historial de Actas</h2>
     <div id="contenedorActas" class="grid-actas"></div>
+</section>
+
+<section id="VistaCuerpoArbitral" class="vista-content">
+    <button type="button" class="btn-volver">Volver al menú</button>
+    <h2>Gestión del Cuerpo Arbitral</h2>
+    <div id="listaArbitros"></div>
 </section>
 
 
