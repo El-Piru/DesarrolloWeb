@@ -253,7 +253,7 @@ body {
     font-weight: 600;
 }
 
-#cambiarRol,
+#cerrarSesion,
 #btnRegistro,
 #btnLogin {
     background: transparent;
@@ -266,7 +266,7 @@ body {
     transition: 0.2s;
 }
 
-#cambiarRol:hover,
+#cerrarSesion:hover,
 #btnRegistro:hover,
 #btnLogin:hover {
     background-color: rgba(255, 255, 255, 0.1);
@@ -991,7 +991,8 @@ body.modo-oscuro .equipo-acordeon {
     color: var(--text);
 }
 
-.config-opcion input[type="text"] {
+.config-opcion input[type="text"],
+.config-opcion input[type="password"] {
     background-color: rgba(0, 0, 0, 0.35);
     color: var(--primary);
     border: 1px solid var(--borde);
@@ -1002,7 +1003,8 @@ body.modo-oscuro .equipo-acordeon {
     outline: none;
     transition: border-color 0.2s;
 }
-.config-opcion input[type="text"]:focus {
+.config-opcion input[type="text"]:focus,
+.config-opcion input[type="password"]:focus {
     border-color: var(--accent);
 }
 .config-opcion input[type="checkbox"] {
@@ -1256,3 +1258,78 @@ body.modo-claro {
 }
 
 
+#VistaCuerpoArbitral h2 {
+    color: var(--primary);
+    margin-bottom: 20px;
+    font-size: 1.4rem;
+}
+
+#listaArbitros {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+.fila-arbitro {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 18px;
+    background-color: rgba(128, 128, 128, 0.12);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+}
+
+.nombre-arbitro {
+    flex: 1;
+    min-width: 120px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.btn-arbitro-datos,
+.btn-arbitro-cuenta,
+.btn-eliminar-cuenta {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.btn-arbitro-datos {
+    background-color: transparent;
+    color: var(--text);
+    border: 1px solid var(--accent);
+}
+.btn-arbitro-datos:hover {
+    background-color: var(--accent);
+    color: #ffffff;
+}
+
+.btn-arbitro-cuenta,
+.btn-eliminar-cuenta {
+    background-color: #dc2626;
+    color: #ffffff;
+    border: 1px solid #dc2626;
+}
+.btn-arbitro-cuenta:hover,
+.btn-eliminar-cuenta:hover {
+    background-color: #b91c1c;
+    border-color: #b91c1c;
+}
+
+.zona-peligro {
+    margin-top: 24px;
+    border-color: rgba(220, 38, 38, 0.5);
+}
+
+.aviso-peligro {
+    font-size: 0.9rem;
+    color: var(--text);
+    margin-bottom: 16px;
+}
