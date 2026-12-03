@@ -157,13 +157,13 @@ document.getElementById('btnEliminarCuenta')?.addEventListener('click', async fu
         });
         if (!response) return;
         const resultado = await response.json();
+        inputClave.value = '';
         alert(resultado.mensaje);
         if (!response.ok) return;
 
         sessionStorage.removeItem('token');
         localStorage.removeItem('nombreArbitroGuardado');
         document.getElementById('userBadge').innerText = '';
-        inputClave.value = '';
         mostrarVista('VistaInicioSesión');
     } catch (error) {
         console.error('Error al eliminar la cuenta:', error);
