@@ -191,7 +191,7 @@ function renderizarVistaPartidos() {
         item.appendChild(divGolesVisita);
 
         const badge = document.getElementById('userBadge')?.innerText || '';
-        if (badge.includes('Admin') && p.estado !== 'Finalizado' && p.estado !== 'Suspendido') {
+        if (badge.startsWith('Admin:') && p.estado !== 'Finalizado' && p.estado !== 'Suspendido') {
             const btnSuspender = document.createElement('button');
             btnSuspender.className = 'btn-suspender';
             btnSuspender.textContent = 'Suspender Partido';
