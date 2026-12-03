@@ -32,6 +32,7 @@ function mostrarVista(idVista) {
     }
     switch (idVista) {
         case 'VistaInicioSesión':
+            document.getElementById('formLogin')?.reset();
             login.style.display = 'none';
             registro.style.display = 'inline-flex';
             break;
@@ -39,6 +40,102 @@ function mostrarVista(idVista) {
             registro.style.display = 'none';
             login.style.display = 'inline-flex';
             break;
+    }
+}
+
+
+async function fetchConToken(url, options = {}) {
+    const respuesta = await fetch(url, {
+        ...opciones,
+        headers: {
+            ...opciones.headers,
+            'Authorization': 'Bearer ' + sessionStorage.getItem('token')
+        }
+    });
+    if (respuesta.status === 401) {
+        sessionStorage.removeItem('token');
+        alert('Su sesión ha expirado. Por favor, inicia sesión nuevamente.');
+        mostrarVista('VistaInicioSesión');
+        return null;
+    }
+    return respuesta;
+}
+
+
+async function cargarArbitros() {
+    const contenedor = document.getElementById('listaArbitros');
+    if (!contenedor) return;
+
+    try {
+        const response = await fetchConToken('/api/usuarios');
+        if (!response) return;
+        if (!response.ok) {
+            throw new Error('No se pudo obtener la lista de árbitros.');
+        }
+
+        const usuarios = await response.json();
+        const arbitros = usuarios.filter(u => u.rol === 'Árbitro');
+
+        contenedor.textContent = '';
+        if (arbitros.length === 0) {
+            contenedor.textContent = 'No hay árbitros registrados.';
+            return;
+        }
+
+        arbitros.forEach(function(a) {
+            const fila = document.createElement('div');
+            fila.className = 'fila-arbitro';
+
+            const nombre = document.createElement('span');
+            nombre.textContent = a.usuario;
+            nombre.className = 'nombre-arbitro';
+
+            const btnDatos = document.createElement('button');
+            btnDatos.textContent = 'Borrar Datos';
+            btnDatos.onclick = function() { borrarDatosUsuario(a._id, a.usuario); };
+            btnDatos.className = 'btn-arbitro-datos';
+
+            const btnCuenta = document.createElement('button');
+            btnCuenta.textContent = 'Borrar Cuenta';
+            btnCuenta.onclick = function() { borrarCuentaUsuario(a._id, a.usuario); };
+            btnCuenta.className = 'btn-arbitro-cuenta';
+
+            fila.append(nombre, btnDatos, btnCuenta);
+            contenedor.appendChild(fila);
+        });
+    } catch (error) {
+        console.error('Error al cargar árbitros:', error);
+        alert('No se pudo cargar la lista de árbitros. Inténtelo más tarde.');
+    }
+}
+
+
+async function borrarDatosUsuario(id, usuario) {
+    if (!confirm(`¿Estás seguro de borrar los datos de ${usuario}? Esta acción no se puede deshacer.`)) return;
+    try {
+        const response = await fetchConToken(`/api/usuarios/${id}/datos`, { method: 'DELETE' });
+        if (!response) return;
+        const resultado = await response.json();
+        alert(resultado.mensaje);
+        if (response.ok) cargarArbitros();
+    } catch (error) {
+        console.error('Error al borrar datos del usuario:', error);
+        alert('No se pudieron borrar los datos del usuario. Inténtelo más tarde.');
+    }
+}
+
+
+async function borrarCuentaUsuario(id, usuario) {
+    if (!confirm(`¿Estás seguro de borrar la cuenta de ${usuario}? Esta acción no se puede deshacer.`)) return;
+    try {
+        const response = await fetchConToken(`/api/usuarios/${id}`, { method: 'DELETE' });
+        if (!response) return;
+        const resultado = await response.json();
+        alert(resultado.mensaje);
+        if (response.ok) cargarArbitros();
+    } catch (error) {
+        console.error('Error al borrar cuenta del usuario:', error);
+        alert('No se pudo borrar la cuenta del usuario. Inténtelo más tarde.');
     }
 }
 
@@ -84,35 +181,16 @@ if (btnGuardarConfig) {
 }
 
 
-document.getElementById('btnAdminArbitros')?.addEventListener('click', async function() {
-    try {
-        const response = await fetch('/api/usuarios');
-        if (!response.ok) {
-            throw new Error('No se pudo obtener la lista de árbitros.');
-        }
-
-        const usuarios = await response.json();
-        const arbitros = usuarios.filter(u => u.rol === 'Arbitro');
-        const listaArbitros = arbitros.map(a => `• ${a.user}`).join('\n');
-
-        if (listaArbitros.length === 0) {
-            alert('No hay árbitros registrados.');
-        } else {
-            alert('CUERPO ARBITRAL REGISTRADO:\n\n' + listaArbitros);
-        }
-
-    } catch (error) {
-        console.error('Error al obtener la lista de árbitros:', error);
-        alert('No se pudo obtener la lista de árbitros. Inténtelo más tarde.');
-    }
+document.getElementById('btnAdminArbitros')?.addEventListener('click', function() {
+    mostrarVista('VistaCuerpoArbitral');
+    cargarArbitros();
 });
-
 
 const botonesVolver = document.querySelectorAll('.btn-volver');
 botonesVolver.forEach(function(boton) {
     boton.addEventListener('click', function() {
         const badge = document.getElementById('userBadge')?.innerText || '';
-        if (badge.includes('Admin')) {
+        if (badge.startsWith('Admin:')) {
             mostrarVista('VistaMenuAdmin');
         } else {
             mostrarVista('VistaMenuArbitro');
