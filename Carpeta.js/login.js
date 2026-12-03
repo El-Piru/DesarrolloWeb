@@ -26,6 +26,7 @@ if (inicioSesion) {
 
             document.getElementById('userBadge').innerText = `${resultado.rol}: ${resultado.usuario}`;
             alert('Inicio de sesión exitoso. Bienvenido ' + resultado.usuario + '!');
+            sessionStorage.setItem('token', resultado.token);
 
             if(resultado.rol === 'Admin') {
                 mostrarVista('VistaMenuAdmin');
@@ -39,9 +40,10 @@ if (inicioSesion) {
     });
 }
 
-const btnCambiarRol = document.getElementById('cambiarRol');
-if (btnCambiarRol) {
-    btnCambiarRol.addEventListener('click', function() {
+const btnCerrarSesion = document.getElementById('cerrarSesion');
+if (btnCerrarSesion) {
+    btnCerrarSesion.addEventListener('click', function() {
+        sessionStorage.removeItem('token');
         mostrarVista('VistaInicioSesión');
     });
 }
