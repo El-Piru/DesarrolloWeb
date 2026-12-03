@@ -44,7 +44,7 @@ function mostrarVista(idVista) {
 }
 
 
-async function fetchConToken(url, options = {}) {
+async function fetchConToken(url, opciones = {}) {
     const respuesta = await fetch(url, {
         ...opciones,
         headers: {
