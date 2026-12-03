@@ -173,12 +173,220 @@ app.delete("/api/cuenta", autenticar, async (req, res) => {
   }
 });
 
+function textoValido(valor, max = 60) {
+  return typeof valor === "string" && valor.trim().length > 0 && valor.trim().length <= max;
+}
+
+app.post("/api/partidos", autenticar, async (req, res) => {
+  try {
+    const { local, visitante, estadio, fecha, estado } = req.body || {};
+    if (!textoValido(local) || !textoValido(visitante) || !textoValido(estadio)) {
+      return res.status(400).json({ mensaje: "Local, visitante y estadio son obligatorios (máximo 60 caracteres)." });
+    }
+    if (local.trim() === visitante.trim()) {
+      return res.status(400).json({ mensaje: "El local y el visitante deben ser equipos distintos." });
+    }
+    if (estado !== "Programado" && estado !== "En Vivo") {
+      return res.status(400).json({ mensaje: "Estado inválido." });
+    }
+    const fechaPartido = new Date(fecha);
+    if (typeof fecha !== "string" || isNaN(fechaPartido.getTime())) {
+      return res.status(400).json({ mensaje: "Fecha inválida." });
+    }
+
+    const usuarioId = new ObjectId(req.auth.id);
+    if (estado === "En Vivo" && await partidos.findOne({ usuarioId, estado: "En Vivo" })) {
+      return res.status(409).json({ mensaje: "Ya tienes un partido en vivo. Finalízalo antes de iniciar otro." });
+    }
+
+    const documento = {
+      usuarioId,
+      arbitro: req.auth.usuario,
+      local: local.trim(),
+      visitante: visitante.trim(),
+      estadio: estadio.trim(),
+      fecha: fechaPartido,
+      estado,
+      golesLocal: 0,
+      golesVisita: 0,
+      incidencias: [],
+      creadoEn: new Date()
+    };
+    const resultado = await partidos.insertOne(documento);
+    res.status(201).json({ ...documento, _id: resultado.insertedId });
+  } catch (error) {
+    console.error("POST /api/partidos:", error.message);
+    res.status(500).json({ mensaje: "No se pudo crear el partido." });
+  }
+});
+
+app.get("/api/partidos", autenticar, async (req, res) => {
+  try {
+    const filtro = req.auth.rol === "Admin" ? {} : { usuarioId: new ObjectId(req.auth.id) };
+    const lista = await partidos.find(filtro).sort({ fecha: 1 }).toArray();
+    res.json(lista);
+  } catch (error) {
+    console.error("GET /api/partidos:", error.message);
+    res.status(500).json({ mensaje: "No se pudieron cargar los partidos." });
+  }
+});
+
+app.put("/api/partidos/:id", autenticar, async (req, res) => {
+  try {
+    if (!ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ mensaje: "ID de partido inválido." });
+    }
+    const idPartido = new ObjectId(req.params.id);
+    const usuarioId = new ObjectId(req.auth.id);
+    const body = req.body || {};
+    const actualizacion = {};
+
+    if (body.estado !== undefined) {
+      if (!["Programado", "En Vivo", "Finalizado"].includes(body.estado)) {
+        return res.status(400).json({ mensaje: "Estado inválido." });
+      }
+      actualizacion.estado = body.estado;
+    }
+    if (body.golesLocal !== undefined) {
+      if (!Number.isInteger(body.golesLocal) || body.golesLocal < 0) {
+        return res.status(400).json({ mensaje: "golesLocal inválido." });
+      }
+      actualizacion.golesLocal = body.golesLocal;
+    }
+    if (body.golesVisita !== undefined) {
+      if (!Number.isInteger(body.golesVisita) || body.golesVisita < 0) {
+        return res.status(400).json({ mensaje: "golesVisita inválido." });
+      }
+      actualizacion.golesVisita = body.golesVisita;
+    }
+    if (body.incidencias !== undefined) {
+      if (!Array.isArray(body.incidencias) || body.incidencias.length > 100) {
+        return res.status(400).json({ mensaje: "Incidencias inválidas." });
+      }
+      for (const inc of body.incidencias) {
+        if (!textoValido(inc, 200)) {
+          return res.status(400).json({ mensaje: "Cada incidencia debe ser texto de máx 200." });
+        }
+      }
+      actualizacion.incidencias = body.incidencias.map((i) => i.trim());
+    }
+
+    if (Object.keys(actualizacion).length === 0) {
+      return res.status(400).json({ mensaje: "No hay campos válidos para actualizar." });
+    }
+
+    if (actualizacion.estado === "En Vivo") {
+      const otroEnVivo = await partidos.findOne({
+        usuarioId,
+        estado: "En Vivo",
+        _id: { $ne: idPartido }
+      });
+      if (otroEnVivo) {
+        return res.status(409).json({ mensaje: "Ya tienes otro partido en vivo. Finalízalo antes." });
+      }
+    }
+
+    const resultado = await partidos.updateOne(
+      { _id: idPartido, usuarioId },
+      { $set: actualizacion }
+    );
+    if (resultado.matchedCount === 0) {
+      return res.status(404).json({ mensaje: "Partido no encontrado." });
+    }
+    res.json({ mensaje: "Partido actualizado." });
+  } catch (error) {
+    console.error("PUT /api/partidos/:id:", error.message);
+    res.status(500).json({ mensaje: "No se pudo actualizar el partido." });
+  }
+});
+
+app.put("/api/partidos/:id/suspender", autenticar, async (req, res) => {
+  if (req.auth.rol !== "Admin") {
+    return res.status(403).json({ mensaje: "Solo Admin puede suspender partidos." });
+  }
+  if (!ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ mensaje: "ID de partido inválido." });
+  }
+  try {
+    const resultado = await partidos.updateOne(
+      { _id: new ObjectId(req.params.id) },
+      { $set: { estado: "Suspendido" } }
+    );
+    if (resultado.matchedCount === 0) {
+      return res.status(404).json({ mensaje: "Partido no encontrado." });
+    }
+    res.json({ mensaje: "Partido suspendido." });
+  } catch (error) {
+    console.error("PUT /api/partidos/:id/suspender:", error.message);
+    res.status(500).json({ mensaje: "No se pudo suspender el partido." });
+  }
+});
+
+app.delete("/api/partidos", autenticar, async (req, res) => {
+  if (req.auth.rol !== "Admin") {
+    return res.status(403).json({ mensaje: "Solo Admin puede reiniciar el torneo." });
+  }
+  try {
+    const resultado = await partidos.deleteMany({});
+    res.json({ mensaje: `Torneo reiniciado. Se eliminaron ${resultado.deletedCount} partidos.` });
+  } catch (error) {
+    console.error("DELETE /api/partidos:", error.message);
+    res.status(500).json({ mensaje: "No se pudo reiniciar el torneo." });
+  }
+});
+
+app.get("/api/equipos", autenticar, async (req, res) => {
+  try {
+    const lista = await equipos
+      .find({ usuarioId: new ObjectId(req.auth.id) })
+      .sort({ creadoEn: 1 })
+      .toArray();
+    res.json(lista);
+  } catch (error) {
+    console.error("GET /api/equipos:", error.message);
+    res.status(500).json({ mensaje: "No se pudieron cargar los equipos." });
+  }
+});
+
+app.post("/api/equipos", autenticar, async (req, res) => {
+  try {
+    const nombre = String(req.body?.nombre || "").trim();
+    const jugadores = req.body?.jugadores;
+
+    if (!textoValido(nombre, 60)) {
+      return res.status(400).json({ mensaje: "El nombre debe tener entre 1 y 60 caracteres." });
+    }
+    if (!Array.isArray(jugadores) || jugadores.length === 0 || jugadores.length > 30) {
+      return res.status(400).json({ mensaje: "Debes enviar entre 1 y 30 jugadores." });
+    }
+    for (const j of jugadores) {
+      if (!textoValido(j, 60)) {
+        return res.status(400).json({ mensaje: "Cada jugador debe ser texto de máx 60." });
+      }
+    }
+
+    const documento = {
+      usuarioId: new ObjectId(req.auth.id),
+      nombre,
+      jugadores: jugadores.map((j) => j.trim()),
+      creadoEn: new Date()
+    };
+    const resultado = await equipos.insertOne(documento);
+    res.status(201).json({ ...documento, _id: resultado.insertedId });
+  } catch (error) {
+    console.error("POST /api/equipos:", error.message);
+    res.status(500).json({ mensaje: "No se pudo crear el equipo." });
+  }
+});
+
 async function iniciar() {
   await cliente.connect();
   usuarios = cliente.db("curso_web").collection("usuarios");
   partidos = cliente.db("curso_web").collection("partidos");
   equipos = cliente.db("curso_web").collection("equipos");
   await usuarios.createIndex({ usuarioNormalizado: 1 }, { unique: true });
+  await equipos.createIndex({ usuarioId: 1 });
+  await partidos.createIndex({ usuarioId: 1 });
   app.listen(3000, "127.0.0.1", () => {
     console.log("API disponible solo en 127.0.0.1:3000");
   });
