@@ -140,6 +140,38 @@ async function borrarCuentaUsuario(id, usuario) {
 }
 
 
+document.getElementById('btnEliminarCuenta')?.addEventListener('click', async function() {
+    const inputClave = document.getElementById('inputClaveEliminar');
+    const clave = inputClave.value;
+    if (!clave) {
+        alert('Escribe tu clave para confirmar la eliminación de la cuenta.');
+        return;
+    }
+    if (!confirm('¿Estás seguro de que deseas eliminar tu cuenta? Esta acción no se puede deshacer.')) return;
+
+    try {
+        const response = await fetchConToken('/api/cuenta', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ clave })
+        });
+        if (!response) return;
+        const resultado = await response.json();
+        alert(resultado.mensaje);
+        if (!response.ok) return;
+
+        sessionStorage.removeItem('token');
+        localStorage.removeItem('nombreArbitroGuardado');
+        document.getElementById('userBadge').innerText = '';
+        inputClave.value = '';
+        mostrarVista('VistaInicioSesión');
+    } catch (error) {
+        console.error('Error al eliminar la cuenta:', error);
+        alert('No se pudo eliminar la cuenta. Inténtelo más tarde.');
+    }
+});
+
+
 document.addEventListener('DOMContentLoaded', function() {
     mostrarVista('VistaInicioSesión');
 
