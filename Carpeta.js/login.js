@@ -23,10 +23,15 @@ if (inicioSesion) {
                 alert(resultado.mensaje || 'No fue posible iniciar sesión.');
                 return;
             }
-
-            document.getElementById('userBadge').innerText = `${resultado.rol}: ${resultado.usuario}`;
-            alert('Inicio de sesión exitoso. Bienvenido ' + resultado.usuario + '!');
             sessionStorage.setItem('token', resultado.token);
+            document.getElementById('userBadge').innerText = `${resultado.rol}: ${resultado.usuario}`;
+            
+            alert('Inicio de sesión exitoso. Bienvenido ' + resultado.usuario + '!');
+            
+            await cargarPartidos();
+            if (window.Alpine && Alpine.store('equipos')) {
+                await Alpine.store('equipos').cargarPropios();
+            }
 
             if(resultado.rol === 'Admin') {
                 mostrarVista('VistaMenuAdmin');
@@ -45,6 +50,11 @@ if (btnCerrarSesion) {
     btnCerrarSesion.addEventListener('click', function() {
         sessionStorage.removeItem('token');
         mostrarVista('VistaInicioSesión');
+        limpiarEstadoPartidos();
+        if (window.Alpine && Alpine.store('equipos')) {
+            Alpine.store('equipos').lista = Alpine.store('equipos').lista.filter(e => !e._propio);
+        }
+        document.getElementById('userBadge').innerText = '';
     });
 }
 
