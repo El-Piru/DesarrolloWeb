@@ -32,8 +32,7 @@ function actualizarCronometroDisplay() {
     }
 }
 
-async function guardarEstadoPartido() {
-    const partido = obtenerPartidoActivo();
+async function guardarEstadoPartido(partido = obtenerPartidoActivo()) {
     if (!partido) return false;
     const response = await fetchConToken(`/api/partidos/${partido._id}`, {
         method: 'PUT',
@@ -321,7 +320,7 @@ if (btnFinalizar) {
         const partido = obtenerPartidoActivo();
         partido.estado = 'Finalizado';
 
-        const ok = await guardarEstadoPartido();
+        const ok = await guardarEstadoPartido(partido);
         if (!ok) {
             partido.estado = 'En Vivo';
             return;
