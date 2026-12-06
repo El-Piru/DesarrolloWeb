@@ -1,15 +1,13 @@
 document.addEventListener('alpine:init', () => {
     Alpine.store('equipos', {
         lista: [],
-        cargado: true,
+        cargando: true,
         error: '',
 
         async init() {
             try {
                 const response = await fetch('equipos.json');
-                if (!response.ok) {
-                    throw new Error('Error al cargar los datos de los equipos');
-                }
+                if (!response.ok) throw new Error('Error al cargar equipos base');
                 this.lista = await response.json();
             } catch (error) {
                 this.error = 'Error al cargar los datos de los equipos';
@@ -17,12 +15,34 @@ document.addEventListener('alpine:init', () => {
             } finally {
                 this.cargando = false;
             }
+            if (sessionStorage.getItem('token')) {
+                await this.cargarPropios();
+            }
+        },
+
+        async cargarPropios() {
+            try {
+                const response = await fetchConToken('/api/equipos');
+                if (!response || !response.ok) return;
+                const propios = await response.json();
+                this.lista = this.lista.filter(e => !e._propio);
+                propios.forEach(p => {
+                    this.lista.push({
+                        id: p._id,
+                        nombre: p.nombre,
+                        jugadores: p.jugadores,
+                        _propio: true
+                    });
+                });
+            } catch (error) {
+                console.error('Error al cargar equipos propios:', error);
+            }
         }
     });
 });
 
 function equipos() {
-    return{
+    return {
         datosEquipos: [],
         busqueda: '',
         mostrarAyuda: false,
@@ -30,7 +50,7 @@ function equipos() {
         nuevosJugadores: '',
         mensajeError: '',
         mensajeExito: '',
-        
+
         get equiposFiltrados() {
             const textoBusqueda = this.busqueda.trim().toLowerCase();
             const lista = this.$store.equipos.lista;
@@ -38,36 +58,55 @@ function equipos() {
                 return lista;
             }
             return lista.filter(equipo =>
-                equipo.nombre.toLowerCase().includes(textoBusqueda) || 
+                equipo.nombre.toLowerCase().includes(textoBusqueda) ||
                 equipo.jugadores.some(jugador => jugador.toLowerCase().includes(textoBusqueda))
             );
         },
-        agregarEquipo(){
+        async agregarEquipo() {
             this.mensajeExito = '';
             this.mensajeError = '';
 
-            if(this.nuevoNombre.trim() == '' || this.nuevosJugadores.trim() == ''){
+            if (this.nuevoNombre.trim() === '' || this.nuevosJugadores.trim() === '') {
                 this.mensajeError = 'Es obligatorio completar todos los campos.';
                 return;
             }
+            const jugadores = this.nuevosJugadores.split(',').map(j => j.trim()).filter(j => j !== '');
+            if (jugadores.length === 0) {
+                this.mensajeError = 'Debes ingresar al menos un jugador.';
+                return;
+            }
 
-            const nuevoClub = {
-                id: Date.now(),
-                nombre: this.nuevoNombre.trim(),
-                jugadores: this.nuevosJugadores.split(',').map(j => j.trim()).filter(j => j!=='')
-            };
-
-            this.$store.equipos.lista.push(nuevoClub);
-            this.mensajeExito = `!Club "${nuevoClub.nombre}" ha sido agregado temporalmente con exito.`;
-
-            this.nuevoNombre = '';
-            this.nuevosJugadores = '';
+            try {
+                const response = await fetchConToken('/api/equipos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombre: this.nuevoNombre.trim(), jugadores })
+                });
+                if (!response) return;
+                const resultado = await response.json();
+                if (!response.ok) {
+                    this.mensajeError = resultado.mensaje || 'No se pudo crear el club.';
+                    return;
+                }
+                this.$store.equipos.lista.push({
+                    id: resultado._id,
+                    nombre: resultado.nombre,
+                    jugadores: resultado.jugadores,
+                    _propio: true
+                });
+                this.mensajeExito = `¡Club "${resultado.nombre}" agregado con éxito!`;
+                this.nuevoNombre = '';
+                this.nuevosJugadores = '';
+            } catch (error) {
+                console.error('Error al crear equipo:', error);
+                this.mensajeError = 'No se pudo crear el club. Inténtelo más tarde.';
+            }
         }
     }
 }
-const btnEquipos = document.getElementById('btnHubEquipos');
-if (btnEquipos) {
-    btnEquipos.addEventListener('click', function() {
-        mostrarVista('VistaEquipos');
-    });
-}
+document.getElementById('btnHubEquipos')?.addEventListener('click', async function () {
+    mostrarVista('VistaEquipos');
+    if (window.Alpine && Alpine.store('equipos')) {
+        await Alpine.store('equipos').cargarPropios();
+    }
+});
