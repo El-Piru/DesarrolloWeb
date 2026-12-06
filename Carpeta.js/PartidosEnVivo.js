@@ -157,7 +157,7 @@ if (btnGolVisita) {
         if (!ok) {
             partido.golesVisita--;
             partido.incidencias.pop();
-            registrarIncidencias(partido)
+            renderizarIncidencias(partido)
             return;
         }
 
