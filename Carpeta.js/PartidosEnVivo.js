@@ -172,26 +172,56 @@ if (btnCancelarGol) {
 }
 
 
+function obtenerJugadores(nombreEquipo) {
+    const lista = (window.Alpine && Alpine.store('equipos')?.lista) || [];
+    const equipo = lista.find(e => e.nombre === nombreEquipo);
+    return equipo?.jugadores || [];
+}
+
+function llenarSelect(select, valores, textoVacio) {
+    select.innerHTML = '';
+    const vacia = document.createElement('option');
+    vacia.value = '';
+    vacia.textContent = textoVacio;
+    select.appendChild(vacia);
+    valores.forEach(function (valor) {
+        const opcion = document.createElement('option');
+        opcion.value = valor;
+        opcion.textContent = valor;
+        select.appendChild(opcion);
+    });
+}
+
+function llenarSelectEquipos(select, partido) {
+    select.innerHTML = '';
+    [partido.local, partido.visitante].forEach(function(nombre) {
+        const opcion = document.createElement('option');
+        opcion.value = nombre;
+        opcion.textContent = nombre;
+        select.appendChild(opcion);
+    });
+}
+
 let tipoTarjetaActual = 'Amarilla';
 const modalTarjeta = document.getElementById('modalTarjeta');
-const btnTarjetaLocal = document.getElementById('btnTarjetaLocal');
-const btnTarjetaVisita = document.getElementById('btnTarjetaVisita');
-const btnCancelarTarjeta = document.getElementById('btnCancelarTarjeta');
-const inputJugador = document.getElementById('inputJugadorTarjeta');
+const selectEquipoTarjeta = document.getElementById('selectEquipoTarjeta');
+const selectJugadorTarjeta = document.getElementById('selectJugadorTarjeta');
+
+function cargarJugadoresTarjeta() {
+    llenarSelect(selectJugadorTarjeta, obtenerJugadores(selectEquipoTarjeta.value), 'Selecciona un jugador');
+}
 
 function abrirModalTarjeta(tipo, titulo) {
+    const partido = obtenerPartidoActivo();
+    if (!partido) return;
     tipoTarjetaActual = tipo;
     document.getElementById('tituloModalTarjeta').innerText = titulo;
-
-    const local = document.getElementById('marcadorLocalNombre').innerText;
-    const visitante = document.getElementById('marcadorVisitaNombre').innerText;
-
-    btnTarjetaLocal.innerText = local;
-    btnTarjetaVisita.innerText = visitante;
-    inputJugador.value = '';
-
+    llenarSelectEquipos(selectEquipoTarjeta, partido);
+    cargarJugadoresTarjeta();
     modalTarjeta.style.display = 'flex';
 }
+
+selectEquipoTarjeta?.addEventListener('change', cargarJugadoresTarjeta);
 
 document.getElementById('btnAmarilla')?.addEventListener('click', function() {
     if (!hayPartidoActivo()) {
@@ -209,101 +239,99 @@ document.getElementById('btnRoja')?.addEventListener('click', function() {
     abrirModalTarjeta('Roja', 'Tarjeta Roja');
 });
 
-btnTarjetaLocal?.addEventListener('click', async function() {
-    const local = document.getElementById('marcadorLocalNombre').innerText;
-    const jugador = inputJugador.value.trim();
-    const detalle = jugador ? ` - ${jugador}` : '';
+document.getElementById('btnConfirmarTarjeta')?.addEventListener('click', async function() {
+    const equipo = selectEquipoTarjeta.value;
+    const jugador = selectJugadorTarjeta.value;
+    if (obtenerJugadores(equipo).length > 0 && !jugador) {
+        alert('Selecciona al jugador que recibió la tarjeta.');
+        return;
+    }
+    const detalle = jugador ? `${jugador}` : '';
     const icono = tipoTarjetaActual === 'Amarilla' ? '🟨' : '🟥';
 
-    registrarIncidencia(`${icono} Tarjeta ${tipoTarjetaActual}: ${local}${detalle}`);
+    registrarIncidencia(`${icono} Tarjeta ${tipoTarjetaActual}: ${equipo}${detalle}`);
 
     const ok = await guardarEstadoPartido();
     if (!ok) {
-        obtenerPartidoActivo()?.incidencias.pop();
-        renderizarIncidencias(obtenerPartidoActivo());
+        const partido = obtenerPartidoActivo();
+        if (partido) {
+            partido.incidencias.pop();
+            renderizarIncidencias(partido);
+        }
         return;
     }
     modalTarjeta.style.display = 'none';
 });
 
-btnTarjetaVisita?.addEventListener('click', async function() {
-    const visitante = document.getElementById('marcadorVisitaNombre').innerText;
-    const jugador = inputJugador.value.trim();
-    const detalle = jugador ? ` - ${jugador}` : '';
-    const icono = tipoTarjetaActual === 'Amarilla' ? '🟨' : '🟥';
-
-    registrarIncidencia(`${icono} Tarjeta ${tipoTarjetaActual}: ${visitante}${detalle}`);
-
-    const ok = await guardarEstadoPartido();
-    if (!ok) {
-        obtenerPartidoActivo()?.incidencias.pop();
-        renderizarIncidencias(obtenerPartidoActivo());
-        return;
-    }
-    modalTarjeta.style.display = 'none';
-});
-
-btnCancelarTarjeta?.addEventListener('click', function() {
+document.getElementById('btnCancelarTarjeta')?.addEventListener('click', function() {
     modalTarjeta.style.display = 'none';
 });
 
 
 const btnCambio = document.getElementById('btnCambio');
 const modalCambio = document.getElementById('modalCambio');
-const inputJugadorSale = document.getElementById('inputJugadorSale');
-const inputJugadorEntra = document.getElementById('inputJugadorEntra');
-const btnCambioLocal = document.getElementById('btnCambioLocal');
-const btnCambioVisita = document.getElementById('btnCambioVisita');
-const btnCancelarCambio = document.getElementById('btnCancelarCambio');
+const selectEquipoCambio = document.getElementById('selectEquipoCambio');
+const selectJugadorSale = document.getElementById('selectJugadorSale');
+const selectJugadorEntra = document.getElementById('selectJugadorEntra');
+
+function cargarJugadoresCambio() {
+    const jugadores = obtenerJugadores(selectEquipoCambio.value);
+    llenarSelect(selectJugadorSale, jugadores, 'Selecciona quién sale');
+    llenarSelect(selectJugadorEntra, jugadores, 'Selleciona quién entra');
+}
+
+function evitarRepetidosCambio() {
+    const sale = selectJugadorSale.value;
+    const entra = selectJugadorEntra.value;
+    Array.from(selectJugadorSale.options).forEach(function(op) {
+        op.disabled = op.value !== '' && op.value === entra;
+    });
+    Array.from(selectJugadorEntra.options).forEach(function(op) {
+        op.disabled = op.value !== '' && op.value === sale;
+    });
+}
+
+selectEquipoCambio?.addEventListener('change', cargarJugadoresCambio);
+selectJugadorSale?.addEventListener('change', evitarRepetidosCambio);
+selectJugadorEntra?.addEventListener('change', evitarRepetidosCambio);
 
 if (btnCambio) {
     btnCambio.addEventListener('click', function() {
-        const local = document.getElementById('marcadorLocalNombre').innerText;
-        const visitante = document.getElementById('marcadorVisitaNombre').innerText;
-
-        btnCambioLocal.innerText = local;
-        btnCambioVisita.innerText = visitante;
-
-        inputJugadorSale.value = '';
-        inputJugadorEntra.value = '';
-
+        const partido = obtenerPartidoActivo();
+        if (!partido) {
+            alert('No hay un partido activo en este momento.');
+            return;
+        }
+        llenarSelectEquipos(selectEquipoCambio, partido);
+        cargarJugadoresCambio();
         modalCambio.style.display = 'flex';
     });
 }
 
-btnCambioLocal?.addEventListener('click', async function() {
-    const local = document.getElementById('marcadorLocalNombre').innerText;
-    const sale = inputJugadorSale.value.trim() || 'Jugador';
-    const entra = inputJugadorEntra.value.trim() || 'Jugador';
+document.getElementById('btnConfirmarCambio')?.addEventListener('click', async function() {
+    const equipo = selectEquipoCambio.value;
+    const sale = selectJugadorSale.value;
+    const entra = selectJugadorEntra.value;
+    if (obtenerJugadores(equipo).length > 0 && (!sale || !entra)) {
+        alert('Selecciona el jugador que sale y el que entra.');
+        return;
+    }
 
-    registrarIncidencia(`Cambio en ${local}: Sale ${sale} -> entra ${entra}`);
+    registrarIncidencia(`Cambio en ${equipo}: Sale ${sale || 'Jugador'} -> entra ${entra || 'Jugador'}`);
 
     const ok = await guardarEstadoPartido();
     if (!ok) {
-        obtenerPartidoActivo()?.incidencias.pop();
-        renderizarIncidencias(obtenerPartidoActivo());
+        const partido = obtenerPartidoActivo();
+        if (partido) {
+            partido.incidencias.pop();
+            renderizarIncidencias(partido);
+        }
         return;
     }
     modalCambio.style.display = 'none';
 });
 
-btnCambioVisita?.addEventListener('click', async function() {
-    const visitante = document.getElementById('marcadorVisitaNombre').innerText;
-    const sale = inputJugadorSale.value.trim() || 'Jugador';
-    const entra = inputJugadorEntra.value.trim() || 'Jugador';
-
-    registrarIncidencia(`Cambio en ${visitante}: Sale ${sale} -> entra ${entra}`);
-
-    const ok = await guardarEstadoPartido();
-    if (!ok) {
-        obtenerPartidoActivo()?.incidencias.pop();
-        renderizarIncidencias(obtenerPartidoActivo());
-        return;
-    }
-    modalCambio.style.display = 'none';
-});
-
-btnCancelarCambio?.addEventListener('click', function() {
+document.getElementById('btnCancelarCambio')?.addEventListener('click', function() {
     modalCambio.style.display = 'none';
 });
 
