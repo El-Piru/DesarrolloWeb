@@ -12,42 +12,73 @@ document.getElementById('btnAdminActas')?.addEventListener('click', async functi
 });
 
 
+function crearTarjetaActa(partido) {
+    const tarjeta = document.createElement('div');
+    tarjeta.className = 'acta-card';
+
+    const titulo = document.createElement('h3');
+    titulo.textContent = partido.local + ' VS ' + partido.visitante;
+
+    const fecha = document.createElement('p');
+    fecha.textContent = 'Fecha: ' + formatearFecha(partido.fecha);
+
+    const estadio = document.createElement('p');
+    estadio.textContent = 'Estadio: ' + partido.estadio;
+
+    const resultado = document.createElement('p');
+    resultado.textContent = 'Resultado: ' + partido.golesLocal + ' - ' + partido.golesVisita;
+
+    const subtitulo = document.createElement('h4');
+    subtitulo.textContent = 'Incidencias:';
+
+    const listaIncidencias = document.createElement('ul');
+    if (partido.incidencias.length === 0) {
+        const li = document.createElement('li');
+        li.textContent = 'Sin incidencias registradas';
+        listaIncidencias.appendChild(li);
+    } else {
+        partido.incidencias.forEach(function(incidencia) {
+            const li = document.createElement('li');
+            li.textContent = incidencia;
+            listaIncidencias.appendChild(li);
+        });
+    }
+
+    tarjeta.append(titulo, fecha, estadio, resultado, subtitulo, listaIncidencias);
+    return tarjeta;
+}
+
 function renderizarActas() {
-    const contenedor = document.getElementById("contenedorActas");
+    const contenedor = document.getElementById('contenedorActas');
     if (!contenedor) return;
 
-    contenedor.innerHTML = "";
+    const abiertos = nombresAcordeonesAbiertos(contenedor);
+    contenedor.textContent = '';
 
-    const partidosFinalizados = historialPartidos.filter(function (partido) {
-        return partido.estado === "Finalizado";
+    const finalizados = historialPartidos.filter(function(p) {
+        return p.estado === 'Finalizado';
     });
 
-    if (partidosFinalizados.length === 0) {
-        contenedor.innerHTML = "<p>No hay actas de partidos finalizados aún.</p>";
+    if (finalizados.length === 0) {
+        const vacio = document.createElement('p');
+        vacio.textContent = 'No hay actas de partidos finalizados aún.';
+        contenedor.appendChild(vacio);
         return;
     }
 
-    partidosFinalizados.forEach(function (partido) {
-        const tarjeta = document.createElement("div");
-        tarjeta.className = "acta-card";
+    if (!esAdmin()) {
+        finalizados.forEach(function(p) {
+            contenedor.appendChild(crearTarjetaActa(p));
+        });
+        return;
+    }
 
-        let incidencias = "";
-        if (partido.incidencias.length === 0) {
-            incidencias = "<li>Sin incidencias registradas</li>";
-        } else {
-            partido.incidencias.forEach(function (incidencia) {
-                incidencias += "<li>" + incidencia + "</li>";
-            });
-        }
-
-        tarjeta.innerHTML =
-            "<h3>" + partido.local + " VS " + partido.visitante + "</h3>" +
-            "<p>Fecha: " + formatearFecha(partido.fecha) + "</p>" +
-            "<p>Estadio: " + partido.estadio + "</p>" +
-            "<p>Resultado: " + partido.golesLocal + " - " + partido.golesVisita + "</p>" +
-            "<h4>Incidencias:</h4>" +
-            "<ul>" + incidencias + "</ul>";
-
-        contenedor.appendChild(tarjeta);
+    agruparPorArbitro(finalizados).forEach(function([nombre, actas]) {
+        const texto = `${actas.length} ${actas.length === 1 ? 'acta' : 'actas'}`;
+        const { acordeon, cuerpo } = crearAcordeonArbitro(nombre, texto, abiertos.has(nombre));
+        actas.forEach(function(p) {
+            cuerpo.appendChild(crearTarjetaActa(p));
+        });
+        contenedor.appendChild(acordeon);
     });
 }
