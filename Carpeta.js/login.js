@@ -1,12 +1,4 @@
-/* ============================================================
-   LOGIN — login.js
-   - Usa mostrarToast() (definido en app.js)
-   - Guarda sesión con guardarSesion() (definido en app.js)
-   - Distingue error de red vs credenciales inválidas
-   - Estado de carga en el botón
-   - Validación local antes de llamar al backend
-   - Sin alert(), sin listeners duplicados
-   ============================================================ */
+
 
 const formLogin = document.getElementById('formLogin');
 

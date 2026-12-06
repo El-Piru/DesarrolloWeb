@@ -1,18 +1,8 @@
-/* ============================================================
-   APP — app.js
-   Base central: toasts, navegación, sesión, configuración, admin.
-   Debe cargarse PRIMERO (antes que los demás scripts).
-   ============================================================ */
 
 /* ============================================================
    1. TOASTS (notificaciones no bloqueantes)
    ============================================================ */
 
-/**
- * Muestra una notificación flotante que se auto-elimina.
- * @param {string} mensaje
- * @param {'info'|'exito'|'peligro'} tipo
- */
 function mostrarToast(mensaje, tipo = 'info') {
     let contenedor = document.getElementById('toast-container');
     if (!contenedor) {

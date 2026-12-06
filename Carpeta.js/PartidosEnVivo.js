@@ -1,12 +1,4 @@
-/* ============================================================
-   PARTIDO EN VIVO — PartidosEnVivo.js
-   - Sin alert() (usa mostrarToast de app.js)
-   - Sin XSS en registrarIncidencia (usa textContent)
-   - btnCambio valida hayPartidoActivo()
-   - Modales cierran con Escape y click fuera
-   - Fix de scope: setPartidoEnVivo(null) en vez de partidoEnVivo = null
-   - No reinicia el cronómetro al navegar a VistaEnVivo
-   ============================================================ */
+
 
 /* ============================================================
    1. CRONÓMETRO

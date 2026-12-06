@@ -1,11 +1,4 @@
-/* ============================================================
-   EQUIPOS — equipos.js
-   Fix crítico:
-   - `cargado` → `cargando` (typo que rompía el estado)
-   - Llamar `init()` desde `alpine:initialized` (Alpine NO lo hace solo)
-   - Fallback de store si falla la carga
-   - Mejor validación en `agregarEquipo()`
-   ============================================================ */
+
 
 /* ---------- Store de Alpine ---------- */
 

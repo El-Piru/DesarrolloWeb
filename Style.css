@@ -1,8 +1,4 @@
-/* ============================================================
-   ACTA DIGITAL — Style.css 
-   Estética: Premium Sports / Glassmorphism / Paleta Rubí
-   Tablero en Vivo: Cristal Mate (Sin Neón)
-   ============================================================ */
+
 
 /* ---------- VARIABLES GLOBALES ---------- */
 :root {
@@ -172,12 +168,10 @@ h1, h2, h3, .logo h1 {
     padding: 14px 16px; border-radius: 12px; font-size: 16px; font-family: var(--font-ui); width: 100%; transition: var(--transition);
 }
 
-/* Focus: Borde sólido, sin luces LED */
 .form-group input:focus, .form-group select:focus {
     outline: none; border-color: var(--accent-red); background-color: var(--surface-solid);
 }
 
-/* Arreglar icono de calendario nativo para que se vea bien */
 input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
     opacity: 0.8;
@@ -186,7 +180,6 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(1); }
 }
 
-/* BOTÓN GUARDAR */
 .btn-guardar {
     background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-light) 100%);
     color: var(--btn-text); border: none; padding: 16px; width: 100%;
@@ -207,12 +200,12 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 .btn-volver::before { content: "←"; font-size: 1.2rem; line-height: 0; }
 .btn-volver:hover { background-color: var(--border-color); color: var(--text-main); transform: translateX(-4px); }
 
-/* ---------- PARTIDO EN VIVO (Cristal Mate) ---------- */
+/* ---------- PARTIDO EN VIVO ---------- */
 #VistaEnVivo { max-width: 650px; margin: 0 auto; }
 
 .tablero-contenedor {
     border-radius: 24px; overflow: hidden; 
-    box-shadow: var(--shadow-strong); /* Sombra normal, sin brillo rojo */
+    box-shadow: var(--shadow-strong); 
     margin-bottom: 30px; border: 1px solid var(--border-color); background: var(--surface-glass); 
 }
 
@@ -244,7 +237,6 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 }
 .marcador-separador { font-size: 3rem; font-weight: 800; color: var(--text-muted); padding: 0 20px; }
 
-/* ACCIONES DEL PARTIDO */
 .acciones-partido { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 30px; }
 
 .btn-accion {
@@ -266,7 +258,6 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 }
 .btn-FinalizarPartido:hover { background-color: #ef4444; color: white; border-color: #ef4444; }
 
-/* HISTORIAL EVENTOS */
 .historial-eventos {
     background-color: var(--surface-glass); backdrop-filter: blur(20px);
     border: 1px solid var(--border-color); border-radius: 20px; padding: 25px; box-shadow: var(--shadow-soft);
