@@ -1333,3 +1333,10 @@ body.modo-claro {
     color: var(--text);
     margin-bottom: 16px;
 }
+
+.acordeon-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 14px;
+}
