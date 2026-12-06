@@ -3,7 +3,11 @@ let partidoEnVivo = null;
 
 
 function obtenerPartidoActivo() {
-    return historialPartidos.find(p => p._id === partidoEnVivo && p.estado === 'En Vivo') || null;
+    if (partidoEnVivo) {
+        const porId = historialPartidos.find(p => p._id === partidoEnVivo && p.estado === 'En Vivo');
+        if (porId) return porId;
+    }
+    return historialPartidos.find(p => p.estado === 'En Vivo') || null;
 }
 
 function hayPartidoActivo() {
