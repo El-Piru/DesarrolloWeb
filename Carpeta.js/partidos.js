@@ -160,121 +160,195 @@ if (formNuevoPartido) {
     });
 }
 
+function esAdmin() {
+    return (document.getElementById('userBadge')?.innerText || '').startsWith('Admin:');
+}
+
+function agruparPorArbitro(lista) {
+    const grupos = new Map();
+    lista.forEach(function(p) {
+        const nombre = p.arbitro || 'Sin árbitro';
+        if (!grupos.has(nombre)) grupos.set(nombre, []);
+        grupos.get(nombre).push(p);
+    });
+    return Array.from(grupos.entries()).sort(function(a, b) {
+        return a[0].localeCompare(b[0], 'es');
+    });
+}
+
+function nombresAcordeonesAbiertos(contenedor) {
+    return new Set(
+        Array.from(contenedor.querySelectorAll('details[open] .nombre-club'))
+            .map(function(span) { return span.textContent; })
+    );
+}
+
+function crearAcordeonArbitro(nombre, textoBadge, abierto) {
+    const acordeon = document.createElement('details');
+    acordeon.className = 'equipo-acordeon';
+    acordeon.open = abierto;
+
+    const resumen = document.createElement('summary');
+    resumen.className = 'equipo-summary';
+
+    const spanNombre = document.createElement('span');
+    spanNombre.className = 'nombre-club';
+    spanNombre.textContent = nombre;
+
+    const spanBadge = document.createElement('span');
+    spanBadge.className = 'badge-total';
+    spanBadge.textContent = textoBadge;
+
+    resumen.append(spanNombre, spanBadge);
+
+    const cuerpo = document.createElement('div');
+    cuerpo.className = 'tabla-contenedor acordeon-lista';
+
+    acordeon.append(resumen, cuerpo);
+    return { acordeon, cuerpo };
+}
+
+function crearTarjetaPartido(p) {
+    const item = document.createElement('li');
+    item.className = 'tarjeta-partido';
+
+    const divInfo = document.createElement('div');
+    divInfo.className = 'InfoPartido';
+
+    const spanEstadio = document.createElement('span');
+    spanEstadio.className = 'estadio';
+    spanEstadio.textContent = p.estadio;
+
+    const spanFecha = document.createElement('span');
+    spanFecha.className = 'fecha';
+    spanFecha.textContent = formatearFecha(p.fecha);
+    divInfo.append(spanEstadio, spanFecha);
+
+    const divLocal = document.createElement('div');
+    divLocal.className = 'Local';
+    divLocal.textContent = p.local;
+
+    const divEstado = document.createElement('div');
+    divEstado.className = 'estado';
+    const strongVs = document.createElement('strong');
+    strongVs.textContent = 'VS';
+    const smallEstado = document.createElement('small');
+    smallEstado.textContent = p.estado;
+    divEstado.append(strongVs, smallEstado);
+
+    const divVisita = document.createElement('div');
+    divVisita.className = 'Visitante';
+    divVisita.textContent = p.visitante;
+
+    const divGolesLocal = document.createElement('div');
+    divGolesLocal.className = 'golesLocal';
+    divGolesLocal.textContent = p.golesLocal;
+
+    const divGolesVisita = document.createElement('div');
+    divGolesVisita.className = 'golesVisita';
+    divGolesVisita.textContent = p.golesVisita;
+
+    item.append(divInfo, divLocal, divEstado, divVisita, divGolesLocal, divGolesVisita);
+
+    if (esAdmin() && p.estado !== 'Finalizado' && p.estado !== 'Suspendido') {
+        const btnSuspender = document.createElement('button');
+        btnSuspender.className = 'btn-suspender';
+        btnSuspender.textContent = 'Suspender Partido';
+        btnSuspender.onclick = async function() {
+            if (!confirm(`¿Suspender el partido entre ${p.local} y ${p.visitante}?`)) return;
+            const response = await fetchConToken(`/api/partidos/${p._id}/suspender`, { method: 'PUT' });
+            if (!response) return;
+            if (!response.ok) {
+                const err = await response.json();
+                alert(err.mensaje || 'No se pudo suspender.');
+                return;
+            }
+            p.estado = 'Suspendido';
+            if (partidoEnVivo === p._id) partidoEnVivo = null;
+            renderizarVistaPartidos();
+        };
+        item.appendChild(btnSuspender);
+    }
+
+    if (p.estado === 'Programado' && !esAdmin()) {
+        const btnIniciar = document.createElement('button');
+        btnIniciar.className = 'btn-iniciar-partido';
+        btnIniciar.textContent = 'Iniciar Partido';
+        btnIniciar.onclick = async function() {
+            if (hayPartidoActivo()) {
+                alert('Ya hay un partido en vivo. Finalízalo antes de iniciar otro.');
+                return;
+            }
+            const response = await fetchConToken(`/api/partidos/${p._id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ estado: 'En Vivo' })
+            });
+            if (!response) return;
+            if (!response.ok) {
+                const err = await response.json();
+                alert(err.mensaje || 'No se pudo iniciar.');
+                return;
+            }
+            p.estado = 'En Vivo';
+            partidoEnVivo = p._id;
+
+            const miniLinea = document.getElementById('infoPartidoMini');
+            if (miniLinea) miniLinea.innerText = `${p.local} • ${p.estadio} • ${p.visitante}`;
+            document.getElementById('marcadorLocalNombre').innerText = p.local;
+            document.getElementById('marcadorVisitaNombre').innerText = p.visitante;
+            document.getElementById('golesLocal').innerText = p.golesLocal;
+            document.getElementById('golesVisita').innerText = p.golesVisita;
+            renderizarIncidencias(p);
+            iniciarCronometro();
+            alert(`Comenzó ${p.local} vs ${p.visitante}`);
+            mostrarVista('VistaEnVivo');
+        };
+        item.appendChild(btnIniciar);
+    }
+
+    return item;
+}
+
 function renderizarVistaPartidos() {
     const lista = document.getElementById('listaPartidos');
-    if (!lista) return;
+    const grupos = document.getElementById('gruposPartidos');
+    if (!lista || !grupos) return;
+
+    const admin = esAdmin();
+    const abiertos = nombresAcordeonesAbiertos(grupos);
     lista.innerHTML = '';
+    grupos.innerHTML = '';
 
     if (historialPartidos.length === 0) {
         const vacio = document.createElement('li');
         vacio.className = 'partido-vacio';
         vacio.textContent = 'No hay partidos registrados.';
         lista.appendChild(vacio);
+        lista.style.display = '';
+        grupos.style.display = 'none';
         return;
     }
 
-    historialPartidos.forEach(p => {
-        const item = document.createElement('li');
-        item.className = 'tarjeta-partido';
+    lista.style.display = admin ? 'none' : '';
+    grupos.style.display = admin ? '' : 'none';
 
-        const divInfo = document.createElement('div');
-        divInfo.className = 'InfoPartido';
+    if (!admin) {
+        historialPartidos.forEach(function(p) {
+            lista.appendChild(crearTarjetaPartido(p));
+        });
+        return;
+    }
 
-        const spanEstadio = document.createElement('span');
-        spanEstadio.className = 'estadio';
-        spanEstadio.textContent = p.estadio;
-
-        const spanFecha = document.createElement('span');
-        spanFecha.className = 'fecha';
-        spanFecha.textContent = formatearFecha(p.fecha);
-        divInfo.append(spanEstadio, spanFecha);
-
-        const divLocal = document.createElement('div');
-        divLocal.className = 'Local';
-        divLocal.textContent = p.local;
-
-        const divEstado = document.createElement('div');
-        divEstado.className = 'estado';
-
-        const strongVs = document.createElement('strong');
-        strongVs.textContent = 'VS';
-
-        const smallEstado = document.createElement('small');
-        smallEstado.textContent = p.estado;
-        divEstado.append(strongVs, smallEstado);
-
-        const divVisita = document.createElement('div');
-        divVisita.className = 'Visitante';
-        divVisita.textContent = p.visitante;
-
-        const divGolesLocal = document.createElement('div');
-        divGolesLocal.className = 'golesLocal';
-        divGolesLocal.textContent = p.golesLocal;
-
-        const divGolesVisita = document.createElement('div');
-        divGolesVisita.className = 'golesVisita';
-        divGolesVisita.textContent = p.golesVisita;
-
-        item.append(divInfo, divLocal, divEstado, divVisita, divGolesLocal, divGolesVisita);
-
-        const badge = document.getElementById('userBadge')?.innerText || '';
-        if (badge.startsWith('Admin:') && p.estado !== 'Finalizado' && p.estado !== 'Suspendido') {
-            const btnSuspender = document.createElement('button');
-            btnSuspender.className = 'btn-suspender';
-            btnSuspender.textContent = 'Suspender Partido';
-            btnSuspender.onclick = async function() {
-                if (!confirm(`¿Suspender el partido entre ${p.local} y ${p.visitante}?`)) return;
-                const response = await fetchConToken(`/api/partidos/${p._id}/suspender`, { method: 'PUT' });
-                if (!response) return;
-                if (!response.ok) {
-                    const err = await response.json();
-                    alert(err.mensaje || 'No se pudo suspender.');
-                    return;
-                }
-                p.estado = 'Suspendido';
-                if (partidoEnVivo === p._id) partidoEnVivo = null;
-                renderizarVistaPartidos();
-            };
-            item.appendChild(btnSuspender);
-        }
-
-        if (p.estado === 'Programado') {
-            const btnIniciar = document.createElement('button');
-            btnIniciar.className = 'btn-iniciar-partido';
-            btnIniciar.textContent = 'Iniciar Partido';
-            btnIniciar.onclick = async function() {
-                if (hayPartidoActivo()) {
-                    alert('Ya hay un partido en vivo. Finalízalo antes de iniciar otro.');
-                    return;
-                }
-                const response = await fetchConToken(`/api/partidos/${p._id}`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ estado: 'En Vivo' })
-                });
-                if (!response) return;
-                if (!response.ok) {
-                    const err = await response.json();
-                    alert(err.mensaje || 'No se pudo iniciar.');
-                    return;
-                }
-                p.estado = 'En Vivo';
-                partidoEnVivo = p._id;
-
-                const miniLinea = document.getElementById('infoPartidoMini');
-                if (miniLinea) miniLinea.innerText = `${p.local} • ${p.estadio} • ${p.visitante}`;
-                document.getElementById('marcadorLocalNombre').innerText = p.local;
-                document.getElementById('marcadorVisitaNombre').innerText = p.visitante;
-                document.getElementById('golesLocal').innerText = p.golesLocal;
-                document.getElementById('golesVisita').innerText = p.golesVisita;
-                renderizarIncidencias(p);
-                iniciarCronometro();
-                alert(`Comenzó ${p.local} vs ${p.visitante}`);
-                mostrarVista('VistaEnVivo');
-            };
-            item.appendChild(btnIniciar);
-        }
-
-        lista.appendChild(item);
+    agruparPorArbitro(historialPartidos).forEach(function([nombre, delArbitro]) {
+        const texto = `${delArbitro.length} ${delArbitro.length === 1 ? 'partido' : 'partidos'}`;
+        const { acordeon, cuerpo } = crearAcordeonArbitro(nombre, texto, abiertos.has(nombre));
+        const ul = document.createElement('ul');
+        ul.className = 'lista-partidos';
+        delArbitro.forEach(function(p) {
+            ul.appendChild(crearTarjetaPartido(p));
+        });
+        cuerpo.appendChild(ul);
+        grupos.appendChild(acordeon);
     });
 }
