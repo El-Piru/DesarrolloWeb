@@ -72,7 +72,7 @@ document.getElementById('btnAdminPartidos')?.addEventListener('click', async fun
 });
 
 document.getElementById('btnAdminReset')?.addEventListener('click', async function() {
-    if (!confirm('¿Estás seguro de reiniciar la aplicación? Esto eliminará TODOS los datos de TODOS los árbitros.')) return;
+    if (!confirm('¿Estás seguro de reiniciar la aplicación? Esto eliminará TODOS los partidos de TODOS los árbitros.')) return;
     const response = await fetchConToken('/api/partidos', { method: 'DELETE' });
     if (!response) return;
     if (!response.ok) {
