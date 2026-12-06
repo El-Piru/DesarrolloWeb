@@ -1,14 +1,12 @@
-
-const btnActas = document.getElementById('btnHubActas');
-if (btnActas) {
-    btnActas.addEventListener('click', function() {
-        mostrarVista('VistaActas');
-        renderizarActas();
-    });
-}
+document.getElementById('btnHubActas')?.addEventListener('click', async function () {
+    await cargarPartidos();
+    mostrarVista('VistaActas');
+    renderizarActas();
+});
 
 
-document.getElementById('btnAdminActas')?.addEventListener('click', function() {
+document.getElementById('btnAdminActas')?.addEventListener('click', async function () {
+    await cargarPartidos()
     renderizarActas();
     mostrarVista('VistaActas');
 });
@@ -20,7 +18,7 @@ function renderizarActas() {
 
     contenedor.innerHTML = "";
 
-    const partidosFinalizados = historialPartidos.filter(function(partido) {
+    const partidosFinalizados = historialPartidos.filter(function (partido) {
         return partido.estado === "Finalizado";
     });
 
@@ -29,7 +27,7 @@ function renderizarActas() {
         return;
     }
 
-    partidosFinalizados.forEach(function(partido) {
+    partidosFinalizados.forEach(function (partido) {
         const tarjeta = document.createElement("div");
         tarjeta.className = "acta-card";
 
@@ -37,14 +35,14 @@ function renderizarActas() {
         if (partido.incidencias.length === 0) {
             incidencias = "<li>Sin incidencias registradas</li>";
         } else {
-            partido.incidencias.forEach(function(incidencia) {
+            partido.incidencias.forEach(function (incidencia) {
                 incidencias += "<li>" + incidencia + "</li>";
             });
         }
 
         tarjeta.innerHTML =
             "<h3>" + partido.local + " VS " + partido.visitante + "</h3>" +
-            "<p>Fecha: " + partido.fecha + "</p>" +
+            "<p>Fecha: " + formatearFecha(partido.fecha) + "</p>" +
             "<p>Estadio: " + partido.estadio + "</p>" +
             "<p>Resultado: " + partido.golesLocal + " - " + partido.golesVisita + "</p>" +
             "<h4>Incidencias:</h4>" +
