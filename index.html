@@ -238,14 +238,16 @@
             <div id="modalTarjeta" class="modal-overlay" style="display: none;">
                 <div class="modal-contenido">
                     <h3 id="tituloModalTarjeta">Tarjeta Amarilla</h3>
+                    <div class="form-group" style="text-align: left;">
+                        <label form="selectEquipoTarjeta">Equipo</label>
+                        <select id="selectEquipoTarjeta"></select>
+                    </div>
                     <div class="form-group" style="margin-bottom: 18px; text-align: left;">
-                        <label form="inputJugadorTarjeta" style="font-size: 0.8rem;">Jugador (Nombre o N°)</label>
-                        <input type="text" id="inputJugadorTarjeta" placeholder="Ej: Vidal o N°8">
+                        <label for="selectJugadorTarjeta">Jugador</label>
+                        <select id="selectJugadorTarjeta"></select>
                     </div>
                     <div class="modal-botones-equipos">
-                        <button type="button" id="btnTarjetaLocal" class="btn-modal-equipo">Equipo Local</button>
-                        <button type="button" id="btnTarjetaVisita" class="btn-modal-equipo">Equipo Visitante</button>
-
+                        <button type="button" id="btnConfirmarTarjeta" class="btn-modal-equipo">Registrar tarjeta</button>
                     </div>
                     <button type="button" id="btnCancelarTarjeta" class="btn-modal-cancelar">Cancelar</button>
                 </div>
@@ -254,20 +256,23 @@
             <div id="modalCambio" class ="modal-overlay" style="display: none;">
                 <div class="modal-contenido">
                     <h3>Sustitucion de Jugador</h3>
-                    <div class="form-group" style="margin-bottom: 12px; text-align: left;">
-                        <label style="font-size: 0.8rem; color: #e4e1e1;">Jugador que sale (Nombre o N°)</label>
-                        <input type="text" id="inputJugadorSale" placeholder="Ej: Vidal o N°7"> 
+                    <div class="form-group" style="text-align: left;">
+                        <label for="selectEquipoCambio">Equipo</label>
+                        <select id="selectEquipoCambio"></select>
+                    </div>
+
+                    <div class="form-group" style="text-align: left;">
+                        <label for="selectJugadorSale">Jugador que sale</label>
+                        <select id="selectJugadorSale"></select>
                     </div>
 
                     <div class="form-group" style="margin-bottom: 18px; text-align: left;">
-                        <label style="font-size: 0.8rem; color: #e4e1e1;"> Jugador que entra (Nombre o N°)</label>
-                        <input type="text" id="inputJugadorEntra" placeholder="Ej: Vidal o N°7">
+                        <label for="selectJugadorEntra">Jugador que entra</label>
+                        <select id="selectJugadorEntra"></select>
                     </div>
 
                     <div class="modal-botones-equipos">
-                        <button type="button" id="btnCambioLocal" class="btn-modal-equipo"> Equipo Local</button>
-                        <button type="button" id="btnCambioVisita" class="btn-modal-equipo">Equipo Visitante</button>
-
+                        <button type="button" id="btnConfirmarCambio" class="btn-modal-equipo">Registrar cambio</button>
                     </div>
                     <button type="button" id="btnCancelarCambio" class="btn-modal-cancelar">Cancelar</button>
                 </div>
@@ -356,6 +361,7 @@
                                 <div class="golesVisita">0</div>
                             </li>
                         </ul>
+                        <div id="gruposPartidos" class="grid-equipos"></div>
                     </div>
                 </div>
         </section>
