@@ -1,1258 +1,442 @@
 
+
+/* ---------- VARIABLES GLOBALES ---------- */
+:root {
+    --font-ui: 'Inter', -apple-system, sans-serif;
+    --font-display: 'Barlow Condensed', sans-serif;
+    --font-mono: 'Share Tech Mono', monospace;
+
+    /* 🔥 PALETA ROJA (Sobria) */
+    --primary-dark: #570F2E; 
+    --primary-light: #8A1A4A; 
+    --accent-red: #C21E56; 
+    
+    /* Sombras y Bordes */
+    --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.15);
+    --shadow-strong: 0 20px 40px rgba(0, 0, 0, 0.4);
+    --border-light: rgba(255, 255, 255, 0.15);
+    --border-dark: rgba(87, 15, 46, 0.15);
+    
+    --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* TEMA CLARO */
 @media (prefers-color-scheme: light) {
-  :root {
-    --text-50: rgb(242, 242, 242);
-    --text-100: rgb(230, 230, 230);
-    --text-200: rgb(204, 204, 204);
-    --text-300: rgb(179, 179, 179);
-    --text-400: rgb(153, 153, 153);
-    --text-500: rgb(128, 128, 128);
-    --text-600: rgb(102, 102, 102);
-    --text-700: rgb(77, 77, 77);
-    --text-800: rgb(51, 51, 51);
-    --text-900: rgb(26, 26, 26);
-    --text-950: rgb(13, 13, 13);
-
-    --background-50: rgb(251, 233, 241);
-    --background-100: rgb(248, 211, 227);
-    --background-200: rgb(240, 168, 199);
-    --background-300: rgb(233, 124, 171);
-    --background-400: rgb(225, 81, 143);
-    --background-500: rgb(218, 37, 115);
-    --background-600: rgb(174, 30, 92);
-    --background-700: rgb(131, 22, 69);
-    --background-800: rgb(87, 15, 46);
-    --background-900: rgb(44, 7, 23);
-    --background-950: rgb(22, 4, 12);
-
-    --primary-50: rgb(242, 242, 242);
-    --primary-100: rgb(230, 230, 230);
-    --primary-200: rgb(204, 204, 204);
-    --primary-300: rgb(179, 179, 179);
-    --primary-400: rgb(153, 153, 153);
-    --primary-500: rgb(128, 128, 128);
-    --primary-600: rgb(102, 102, 102);
-    --primary-700: rgb(77, 77, 77);
-    --primary-800: rgb(51, 51, 51);
-    --primary-900: rgb(26, 26, 26);
-    --primary-950: rgb(13, 13, 13);
-
-    --secondary-50: rgb(236, 239, 249);
-    --secondary-100: rgb(216, 222, 243);
-    --secondary-200: rgb(178, 189, 230);
-    --secondary-300: rgb(139, 156, 218);
-    --secondary-400: rgb(101, 124, 205);
-    --secondary-500: rgb(62, 91, 193);
-    --secondary-600: rgb(50, 73, 154);
-    --secondary-700: rgb(37, 54, 116);
-    --secondary-800: rgb(25, 36, 77);
-    --secondary-900: rgb(12, 18, 39);
-    --secondary-950: rgb(6, 9, 19);
-
-    --accent-50: rgb(250, 238, 234);
-    --accent-100: rgb(245, 221, 214);
-    --accent-200: rgb(236, 187, 172);
-    --accent-300: rgb(226, 153, 131);
-    --accent-400: rgb(216, 119, 90);
-    --accent-500: rgb(207, 85, 48);
-    --accent-600: rgb(165, 68, 39);
-    --accent-700: rgb(124, 51, 29);
-    --accent-800: rgb(83, 34, 19);
-    --accent-900: rgb(41, 17, 10);
-    --accent-950: rgb(21, 9, 5);
-
-
-    --text: var(--text-950);
-    --background: var(--background-50);
-    --primary: rgb(87, 15, 46);
-    --secondary: #ffffff;
-    --accent: var(--accent-500);
-    --borde: rgba(0, 0, 0, 0.12);
-    --btn-text: #ffffff;
-    --nav-bg: rgba(255, 255, 255, 0.85);
-  }
+    :root {
+        --bg-base: #FCEBF2;
+        --bg-image: url("./fondo-futbolclaro.png"); 
+        --overlay-bg: linear-gradient(135deg, rgba(255, 245, 248, 0.4) 0%, rgba(252, 235, 242, 0.5) 100%);
+        
+        --text-main: #2A1B22; 
+        --text-muted: #6B5A64; 
+        --surface-glass: rgba(255, 255, 255, 0.55); 
+        --surface-solid: #ffffff;
+        --border-color: var(--border-dark);
+        --nav-bg: rgba(255, 255, 255, 0.65);
+        --input-bg: rgba(255, 255, 255, 0.5);
+        --btn-text: #ffffff;
+    }
 }
 
-
+/* TEMA OSCURO */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --text-50: rgb(13, 13, 13);
-    --text-100: rgb(26, 26, 26);
-    --text-200: rgb(51, 51, 51);
-    --text-300: rgb(77, 77, 77);
-    --text-400: rgb(102, 102, 102);
-    --text-500: rgb(128, 128, 128);
-    --text-600: rgb(153, 153, 153);
-    --text-700: rgb(179, 179, 179);
-    --text-800: rgb(204, 204, 204);
-    --text-900: rgb(230, 230, 230);
-    --text-950: rgb(242, 242, 242);
-
-    --background-50: rgb(22, 4, 12);
-    --background-100: rgb(44, 7, 23);
-    --background-200: rgb(87, 15, 46);
-    --background-300: rgb(131, 22, 69);
-    --background-400: rgb(174, 30, 92);
-    --background-500: rgb(218, 37, 115);
-    --background-600: rgb(225, 81, 143);
-    --background-700: rgb(233, 124, 171);
-    --background-800: rgb(240, 168, 199);
-    --background-900: rgb(248, 211, 227);
-    --background-950: rgb(251, 233, 241);
-
-    --primary-50: rgb(13, 13, 13);
-    --primary-100: rgb(26, 26, 26);
-    --primary-200: rgb(51, 51, 51);
-    --primary-300: rgb(77, 77, 77);
-    --primary-400: rgb(102, 102, 102);
-    --primary-500: rgb(128, 128, 128);
-    --primary-600: rgb(153, 153, 153);
-    --primary-700: rgb(179, 179, 179);
-    --primary-800: rgb(204, 204, 204);
-    --primary-900: rgb(230, 230, 230);
-    --primary-950: rgb(242, 242, 242);
-
-    --secondary-50: rgb(6, 9, 19);
-    --secondary-100: rgb(12, 18, 39);
-    --secondary-200: rgb(25, 36, 77);
-    --secondary-300: rgb(37, 54, 116);
-    --secondary-400: rgb(50, 73, 154);
-    --secondary-500: rgb(62, 91, 193);
-    --secondary-600: rgb(101, 124, 205);
-    --secondary-700: rgb(139, 156, 218);
-    --secondary-800: rgb(178, 189, 230);
-    --secondary-900: rgb(216, 222, 243);
-    --secondary-950: rgb(236, 239, 249);
-
-    --accent-50: rgb(21, 9, 5);
-    --accent-100: rgb(41, 17, 10);
-    --accent-200: rgb(83, 34, 19);
-    --accent-300: rgb(124, 51, 29);
-    --accent-400: rgb(165, 68, 39);
-    --accent-500: rgb(207, 85, 48);
-    --accent-600: rgb(216, 119, 90);
-    --accent-700: rgb(226, 153, 131);
-    --accent-800: rgb(236, 187, 172);
-    --accent-900: rgb(245, 221, 214);
-    --accent-950: rgb(250, 238, 234);
-
-    --text: var(--text-950);
-    --background: var(--background-200); 
-    --primary: rgb(255, 255, 255);
-    --secondary: var(--secondary-300);  
-    --accent: var(--accent-600);        
-    --borde: rgba(255, 255, 255, 0.15);
-    --btn-text: var(--background-200);
-    --nav-bg: rgba(0, 0, 0, 0.45);
-  }
+    :root {
+        --bg-base: #16040C;
+        --bg-image: url("./fondo-futbol.png");
+        --overlay-bg: linear-gradient(135deg, rgba(22, 4, 12, 0.75) 0%, rgba(10, 2, 6, 0.85) 100%);
+        
+        --text-main: #FFFFFF; 
+        --text-muted: #A3A3A3; 
+        --surface-glass: rgba(20, 10, 15, 0.7); 
+        --surface-solid: #2C0B1A;
+        --border-color: var(--border-light);
+        --nav-bg: rgba(22, 4, 12, 0.85);
+        --input-bg: rgba(0, 0, 0, 0.4);
+        --btn-text: #ffffff;
+    }
 }
 
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-
-.bienvenida-header{
-    text-align:center;
-    margin-bottom: 30px;
-}
-
-.grid-menu-hub{
-    display: grid;
-    grid-template-columns: repeat(2,1fr);
-    gap: 16px;
-    max-width: 500px;
-    margin: 0 auto;
-}
-
-.hub-card{
-    background-color: rgba(0,0,0,0.4);
-    backdrop-filter: blur(10px);
-    border: 1px solid var(--borde);
-    border-radius: 14px;
-    padding: 24px 16px;
-    min-height: 100px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    transition: transform 0.2s,border-color 0.2s;
-}
-
-.hub-card:hover{
-    transform: translateY(-4px);
-    border-color: var(--accent);
-    background-color: rgba(0,0,0,0.6);
-}
-
-.hub-texto{
-    color: var(--primary);
-    font-size: 1.05rem;
-    font-weight: 700;
-}
+/* ---------- RESET Y BASE ---------- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; scroll-behavior: smooth; }
 
 body {
-    background-color: var(--background);
-    color: var(--text);
+    font-family: var(--font-ui);
+    background-color: var(--bg-base);
+    background-image: var(--bg-image);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--text-main);
     min-height: 100vh;
-    transition: background-color 0.3s, color 0.3s;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
 }
 
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: var(--overlay-bg);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    z-index: -1;
+}
 
+h1, h2, h3, .logo h1 {
+    font-family: var(--font-display);
+    letter-spacing: 1px;
+    line-height: 1.1;
+    text-transform: uppercase;
+}
+
+/* ---------- LAYOUT ---------- */
+.container { max-width: 900px; margin: 40px auto; padding: 0 20px; animation: fadeIn 0.6s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.vista-content { display: none; }
+.vista-content.active { display: block; }
+
+.bienvenida-header { text-align: center; margin-bottom: 40px; }
+.bienvenida-header h2 { font-size: 2.8rem; color: var(--text-main); }
+.subtitulo-bienvenida { color: var(--text-muted); font-size: 1.1rem; margin-top: 8px; font-weight: 500; }
+
+/* ---------- NAVBAR ---------- */
 .navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: var(--nav-bg);
-    padding: 16px 32px;
-    border-bottom: 1px solid var(--borde);
-    backdrop-filter: blur(10px);
+    display: flex; justify-content: space-between; align-items: center;
+    background-color: var(--nav-bg); padding: 16px 32px;
+    border-bottom: 1px solid var(--border-color);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 12px;
 }
 
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
+.logo h1 { font-size: 2.2rem; font-weight: 800; color: var(--text-main); }
+.logo h1::before { content: "⚽"; margin-right: 10px; font-size: 1.8rem; vertical-align: text-bottom; }
+.logo h1 span { color: var(--accent-red); font-weight: 600; }
 
-.logo span:first-child {
-    font-size: 1.6rem;
-}
-
-.logo h1 {
-    font-size: 1.7rem;
-    font-weight: 21;
-    letter-spacing: 2px;
-    color: var(--primary);
-}
-
-.logo h1 span {
-    color: var(--accent);
-    font-weight: 500;
-}
-
-.usuario-panel,
-.acceso-panel {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
+.usuario-panel, .acceso-panel { display: flex; align-items: center; gap: 12px; }
 
 .badge {
-    background: var(--secondary);
-    color: var(--text);
-    border: 1px solid var(--borde);
-    padding: 6px 14px;
-    border-radius: 9999px;
-    font-size: 0.82rem;
-    font-weight: 600;
+    background: var(--surface-solid); color: var(--text-main);
+    border: 1px solid var(--border-color); padding: 6px 16px;
+    border-radius: 9999px; font-size: 0.85rem; font-weight: 700; box-shadow: var(--shadow-soft);
 }
 
-#cambiarRol,
-#btnRegistro,
-#btnLogin {
-    background: transparent;
-    color: var(--text);
-    border: 1px solid var(--borde);
-    padding: 6px 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.82rem;
-    transition: 0.2s;
+#cambiarRol, #btnRegistro, #btnLogin {
+    background: transparent; color: var(--text-main); border: 1px solid var(--border-color);
+    padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: var(--transition);
+}
+#cambiarRol:hover, #btnRegistro:hover, #btnLogin:hover {
+    background-color: var(--border-color); color: var(--text-main); transform: translateY(-2px);
 }
 
-#cambiarRol:hover,
-#btnRegistro:hover,
-#btnLogin:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: var(--primary);
+/* ---------- HUB MENU ---------- */
+.grid-menu-hub { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; max-width: 600px; margin: 0 auto; }
+
+.hub-card {
+    background: var(--surface-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-color); border-radius: 20px; padding: 30px 20px;
+    display: flex; justify-content: center; align-items: center; text-align: center;
+    cursor: pointer; box-shadow: var(--shadow-soft); transition: var(--transition);
+    position: relative; overflow: hidden;
+}
+.hub-card:hover { transform: translateY(-6px) scale(1.02); border-color: var(--accent-red); box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2); }
+.hub-texto { color: var(--text-main); font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; }
+
+.card-admin { border: 1px solid rgba(56, 189, 248, 0.4); background: linear-gradient(180deg, rgba(56, 189, 248, 0.05) 0%, var(--surface-glass) 100%); }
+.card-admin:hover { border-color: #38bdf8; box-shadow: 0 10px 30px rgba(56, 189, 248, 0.15); }
+.card-admin-peligro { border: 1px solid rgba(239, 68, 68, 0.4); background: linear-gradient(180deg, rgba(239, 68, 68, 0.05) 0%, var(--surface-glass) 100%); }
+.card-admin-peligro:hover { border-color: #ef4444; box-shadow: 0 10px 30px rgba(239, 68, 68, 0.15); }
+
+/* ---------- FORMULARIOS Y TARJETAS ---------- */
+.card-form, .config-card {
+    background: var(--surface-glass); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    padding: 40px; border-radius: 24px; border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-strong); max-width: 540px; margin: 0 auto;
 }
 
-
-.subnav {
-    display: flex;
-    background-color: rgba(0, 0, 0, 0.2);
-    padding: 0 32px;
-    border-bottom: 1px solid var(--borde);
-    gap: 8px;
-    overflow-x: auto;
+.card-form h2, .config-card h3 {
+    margin-bottom: 30px; color: var(--text-main); font-size: 1.8rem;
+    border-bottom: 2px solid var(--border-color); padding-bottom: 15px;
 }
 
-.nav-link {
-    background: transparent;
-    border: none;
-    color: var(--text);
-    opacity: 0.7;
-    padding: 14px 18px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    border-bottom: 3px solid transparent;
-    transition: 0.2s;
-    white-space: nowrap;
+.form-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.form-group label { font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+.form-group input, .form-group select, .config-opcion input[type="text"] {
+    background-color: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color);
+    padding: 14px 16px; border-radius: 12px; font-size: 16px; font-family: var(--font-ui); width: 100%; transition: var(--transition);
 }
 
-.nav-link:hover {
-    opacity: 1;
-    color: var(--primary);
+.form-group input:focus, .form-group select:focus {
+    outline: none; border-color: var(--accent-red); background-color: var(--surface-solid);
 }
 
-.nav-link.active {
-    opacity: 1;
-    color: var(--primary);
-    border-bottom: 3px solid var(--accent); 
-}
-
-
-.container {
-    max-width: 850px;
-    margin: 40px auto;
-    padding: 0 20px;
-}
-
-.vista-content {
-    display: none;
-}
-
-.vista-content.active {
-    display: block;
-}
-
-
-.card-form {
-    background-color: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(12px);         
-    padding: 35px;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.15); 
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-    max-width: 520px;
-    margin: 0 auto;
-
-}
-
-.card-form h2 {
-    margin-bottom: 25px;
-    color: var(--primary);
-    font-size: 1.35rem;
-    font-weight: 700;
-    border-bottom: 1px solid var(--borde);
-    padding-bottom: 14px;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 20px;
-}
-
-.form-group label {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--text);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.form-group input,
-.form-group select {
-    background-color: rgba(0, 0, 0, 0.25);
-    color: var(--primary);
-    border: 1px solid var(--borde);
-    padding: 12px 14px;
-    border-radius: 6px;
-    font-size: 0.95rem;
-    width: 100%;
-    transition: border-color 0.2s;
-    
-}
 input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
-    filter: brightness(0) invert(1);
-    opacity: 0.9;
-    transform: scale(1.15);
-    transition: transform 0.15s, opacity 0.15s;
+    opacity: 0.8;
 }
-input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
-    opacity: 1;
-    transform: scale(1.25);
-}
-/* BOTON CREAR PARTIDO */
-.btn-guardar {
-    background-color: var(--primary);
-    color: var(--btn-text);
-    border: none;
-    padding: 14px;
-    width: 100%;
-    border-radius: 8px;
-    font-size: 1rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    cursor: pointer;
-    margin-top: 10px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    transition: transform 0.2s, background-color 0.2s;
+@media (prefers-color-scheme: dark) {
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(1); }
 }
 
+.btn-guardar {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-light) 100%);
+    color: var(--btn-text); border: none; padding: 16px; width: 100%;
+    border-radius: 12px; font-size: 1.1rem; font-family: var(--font-display);
+    font-weight: 700; letter-spacing: 1px; cursor: pointer; margin-top: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); transition: var(--transition); text-transform: uppercase;
+}
 .btn-guardar:hover {
     transform: translateY(-2px);
-    background-color: var(--accent);
-    color: white;
+    background: linear-gradient(135deg, var(--primary-light) 0%, var(--accent-red) 100%);
 }
 
+.btn-volver {
+    background-color: transparent; color: var(--text-muted); border: 1px solid var(--border-color);
+    padding: 10px 20px; border-radius: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    margin-bottom: 20px; transition: var(--transition); display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-volver::before { content: "←"; font-size: 1.2rem; line-height: 0; }
+.btn-volver:hover { background-color: var(--border-color); color: var(--text-main); transform: translateX(-4px); }
 
-@media (max-width: 600px) {
-    .navbar {
-        padding: 12px 16px;
-    }
-    .subnav {
-        padding: 0 16px;
-    }
-    .card-form {
-        padding: 24px;
-    }
+/* ---------- PARTIDO EN VIVO ---------- */
+#VistaEnVivo { max-width: 650px; margin: 0 auto; }
+
+.tablero-contenedor {
+    border-radius: 24px; overflow: hidden; 
+    box-shadow: var(--shadow-strong); 
+    margin-bottom: 30px; border: 1px solid var(--border-color); background: var(--surface-glass); 
 }
 
-.btn-volver{
-    background-color: transparent;
-    color:var(--text);
-    border: 1px solid var(--borde);
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-size: 0.9rem;
-    font-weight:600;
-    cursor: pointer;
-    margin-bottom: 18px;
-    transition: background-color 0.2s, border-color 0.2s,color 0.2s;
-}
-.btn-volver:hover{
-    background-color: rgba(255,255,255,0.1);
-    border-color: var(--accent);
-    color: var(--primary);
+.card-marcador {
+    background: var(--surface-solid);
+    padding: 30px; text-align: center; border-bottom: 1px solid var(--border-color);
 }
 
-#VistaEnVivo{
-    max-width: 600px;
-    margin: 0 auto;
+.badge-tiempo {
+    background: var(--accent-red);
+    color: white; padding: 6px 18px; border-radius: 9999px; font-size: 0.85rem; font-weight: 800;
+    letter-spacing: 1px; text-transform: uppercase; display: inline-block; margin-bottom: 15px;
 }
 
-.tablero-contenedor{
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 0 15px 3px rgba(202,71,87,0.85);
-    margin-bottom: 25px;
+#cronometroPartido {
+    font-family: var(--font-mono); font-size: 4.5rem; color: var(--text-main); 
+    line-height: 1; margin-bottom: 10px;
 }
 
-.card-marcador{
-    background-color: rgba(0,0,0,0.5);
-    backdrop-filter: blur(10px);
-    border: 1px solid var(--borde);
-    border-radius: 16px 16px 0 0;
-    padding: 20px;
-    text-align: center;
+.info-partido-mini { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+.marcador-equipos { display: flex; justify-content: space-around; align-items: center; background: var(--surface-glass); padding: 30px 20px; }
+.equipo-marcador { flex: 1; text-align: center; }
+.equipo-marcador h3 { font-size: 1.1rem; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; }
+
+.marcador-goles {
+    font-family: var(--font-mono); font-size: 4rem; font-weight: 900; color: var(--text-main); 
+    line-height: 1; 
+}
+.marcador-separador { font-size: 3rem; font-weight: 800; color: var(--text-muted); padding: 0 20px; }
+
+.acciones-partido { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 30px; }
+
+.btn-accion {
+    padding: 18px 15px; font-size: 1rem; font-family: var(--font-display); font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase; border-radius: 14px; cursor: pointer;
+    background-color: var(--surface-glass); border: 1px solid var(--border-color);    
+    color: var(--text-main); box-shadow: var(--shadow-soft); transition: var(--transition); backdrop-filter: blur(10px);
+}
+.btn-accion:hover { 
+    transform: translateY(-2px); background-color: var(--surface-solid);
+    border-color: var(--accent-red); color: var(--accent-red);
 }
 
-.badge-tiempo{
-    background-color: var(--accent);
-    color: white;
-    padding: 5px 14px;
-    border-radius: 9999px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    display: inline-block;
-    margin-bottom: 6px;
+.btn-FinalizarPartido {
+    grid-column: span 2; background-color: rgba(220, 38, 38, 0.1); color: #ff4444;
+    border: 1px solid rgba(220, 38, 38, 0.3); padding: 18px; border-radius: 14px;
+    font-size: 1rem; font-family: var(--font-display); font-weight: 700; 
+    text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: var(--transition);
 }
+.btn-FinalizarPartido:hover { background-color: #ef4444; color: white; border-color: #ef4444; }
 
-#cronometroPartido{
-    font-size: 3rem;
-    font-weight: 800;
-    font-family: monospace;
-    letter-spacing: 3px;
-    color: var(--primary);
-
+.historial-eventos {
+    background-color: var(--surface-glass); backdrop-filter: blur(20px);
+    border: 1px solid var(--border-color); border-radius: 20px; padding: 25px; box-shadow: var(--shadow-soft);
 }
+.historial-eventos h3 { font-size: 1.5rem; font-weight: 700; color: var(--text-main); border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px; }
 
-.marcador-equipos{
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    background-color: rgba(0,0,0,0.6);
-    backdrop-filter: blur(10px);
-    border: 1px solid var(--borde);
-    border-top: none;
-    border-radius: 0 0 16px 16px;
-    padding: 20px 10px;
+.Lista-eventos { list-style: none; }
+.Lista-eventos li {
+    background-color: var(--input-bg); border: 1px solid var(--border-color);
+    padding: 12px 18px; border-radius: 10px; margin-bottom: 10px;
+    color: var(--text-main); font-size: 0.95rem; font-weight: 500; transition: var(--transition);
 }
+.Lista-eventos li:hover { border-color: var(--accent-red); }
+.Evento-vacio { background: transparent !important; border: none !important; color: var(--text-muted); font-style: italic; text-align: center; padding: 20px 0; }
 
-.equipo-marcador{
-    flex: 1;
-    text-align: center;
+/* ---------- MODALES ---------- */
+.modal-overlay {
+    position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px); display: flex; justify-content: center; align-items: center; z-index: 1000; animation: fadeIn 0.3s ease-out;
 }
-
-.equipo-marcador h3{
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: 8px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+.modal-contenido {
+    background-color: var(--surface-solid); backdrop-filter: blur(25px); border: 1px solid var(--border-color);
+    border-radius: 24px; padding: 35px; width: 90%; max-width: 400px; text-align: center;
+    box-shadow: var(--shadow-strong); transform: translateY(20px); animation: slideUp 0.3s forwards;
 }
+@keyframes slideUp { to { transform: translateY(0); } }
+.modal-contenido h3 { color: var(--text-main); margin-bottom: 25px; font-size: 1.8rem; }
+.modal-botones-equipos { display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px; }
 
-.marcador-goles{
-    font-size: 3.2rem;
-    font-weight: 900;
-    color: var(--primary);
-    line-height: 1;
-
+.btn-modal-equipo {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-light) 100%);
+    color: white; border: 1px solid var(--border-color); padding: 16px; border-radius: 12px;
+    font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: var(--transition);
 }
-
-.marcador-separador{
-    font-size: 2.5rem;
-    font-weight: 800;
-    color: var(--accent);
-    padding: 0 10px;
+.btn-modal-equipo:hover { 
+    background: linear-gradient(135deg, var(--primary-light) 0%, var(--accent-red) 100%);
+    transform: scale(1.02);
 }
-
-.acciones-partido{
-    display: grid;
-    grid-template-columns: repeat(2,1fr);
-    gap: 12px;
-    margin-bottom: 25px;
+.btn-modal-cancelar {
+    background: transparent; color: var(--text-muted); border: 1px solid var(--border-color);
+    padding: 12px; border-radius: 10px; width: 100%; cursor: pointer; font-weight: 600; transition: var(--transition);
 }
+.btn-modal-cancelar:hover { background: var(--input-bg); color: var(--text-main); }
 
-.btn-accion{
-    padding: 14px 10px;
-    font-size: 0.95rem;
-    font-weight: 700;
-    border: 1px solid var(--borde);
-    border-radius: 10px;
-    cursor: pointer;
-    transition: transform 0.15s, filter 0.15s;
+/* ---------- VISTA EQUIPOS ---------- */
+#VistaEquipos h2 { color: var(--text-main); margin-bottom: 25px; font-size: 2.2rem; text-align: center; }
+.grid-equipos { display: flex; flex-direction: column; gap: 15px; max-width: 700px; margin: 0 auto; }
 
+#VistaEquipos input[type="text"] {
+    width: 100%; max-width: 500px; display: block; margin: 0 auto 30px auto;
+    background-color: var(--surface-glass); color: var(--text-main); border: 1px solid var(--border-color);
+    padding: 16px 20px; border-radius: 16px; font-size: 16px; outline: none; box-shadow: var(--shadow-soft); transition: var(--transition);
 }
-
-.btn-accion:hover{
-    transform: translateY(-2px);
-    filter: brightness(1.15);
-}
-
-#btnGol {
-    background: linear-gradient(180deg, #f3a492 0%, rgba(0, 0, 0, 0.415) 95%);
-    color: #faf8f8;
-    border: 1px solid #010101;
-}
-.btn-Cambio {
-    background: linear-gradient(180deg, #f3a492 0%, rgba(0,0,0,0.415) 95%);
-    color: #f8f3f3;
-    border: 1px solid #030303a9;
-}
-.btn-Amarilla {
-    background: linear-gradient(180deg, #f3b2a3 0%, rgb(173, 158, 0) 100%);
-    color: #f6f4f4;
-    border: 1px solid #060606;
-}
-.btn-Roja {
-    background: linear-gradient(180deg, #f3a492 0%, rgb(110, 2, 2) 100%);
-    color: #fbfafa;
-    border: 1px solid #060606;
-}
-
-.btn-FinalizarPartido{
-    grid-column: span 2;
-    background-color: rgba(0,0,0,0.5);
-    color: var(--text);
-    border: 1px solid var(--borde);
-    padding: 14px;
-    border-radius: 10px;
-    font-size: 0.95rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    cursor: pointer;
-    transition: background-color 0.2s, color 0.2;
-
-}
-
-.btn-FinalizarPartido:hover{
-    background-color: #b71c1c;
-    color:white;
-}
-
-.historial-eventos{
-    background-color: rgba(0,0,0,0.45);
-    backdrop-filter: blur(10px);
-    border: 1px solid var(--borde);
-    border-radius: 14px;
-    padding: 20px;
-}
-
-.historial-eventos h3{
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--primary);
-    border-bottom: 1px solid var(--borde);
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-}
-
-.Lista-eventos li{
-    background-color: rgba(255,255,255,0.06);
-    border: 1px solid var(--borde);
-    padding: 10px 14px;
-    border-radius: 8px;
-    margin-bottom: 8px;
-    color: var(--text);
-    font-size: 0.95rem;
-    list-style: none;
-}
-
-.Evento-vacio{
-    background: transparent !important;
-    border: none !important;
-    color: var(--text);
-    opacity: 0.6;
-    font-style: italic;
-    text-align: center;
-    padding: 10px 0;
-}
-
-
-#VistaEquipos h2{
-    color: var(--primary);
-    margin-bottom: 20px;
-    font-size: 1.4rem;
-}
-
-.grid-equipos {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    max-width: 650px;
-    margin: 0 auto;
+#VistaEquipos input[type="text"]:focus { 
+    border-color: var(--accent-red); background-color: var(--surface-solid);
 }
 
 .equipo-acordeon {
-    background-color: rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(10px);
-    border: 1px solid var(--borde);
-    border-radius: 12px;
-    overflow: hidden;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    background-color: var(--surface-glass); backdrop-filter: blur(15px);
+    border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; transition: var(--transition);
 }
-
-.equipo-acordeon[open] {
-    border-color: var(--accent);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-}
-
+.equipo-acordeon[open] { border-color: var(--accent-red); box-shadow: var(--shadow-soft); }
 .equipo-summary {
-    padding: 16px 20px;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--primary);
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    list-style: none;
-    user-select: none;
-    transition: background-color 0.2s;
+    padding: 20px 25px; font-size: 1.2rem; font-weight: 700; color: var(--text-main);
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    list-style: none; transition: var(--transition);
 }
-.equipo-summary::-webkit-details-marker {
-    display: none;
-}
-.equipo-summary:hover {
-    background-color: rgba(255, 255, 255, 0.05);
-}
+.equipo-summary::-webkit-details-marker { display: none; }
+.equipo-summary:hover { background-color: var(--input-bg); }
 
 .badge-total {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: var(--text);
-    border: 1px solid var(--borde);
-    font-size: 0.8rem;
-    font-weight: 600;
-    padding: 4px 12px;
-    border-radius: 9999px;
+    background-color: var(--surface-solid); color: var(--text-main);
+    border: 1px solid var(--border-color); font-size: 0.8rem; font-weight: 600; padding: 6px 14px; border-radius: 9999px;
 }
 
-.tabla-contenedor {
-    padding: 0 16px 16px 16px;
-    border-top: 1px solid var(--borde);
-}
-.tabla-Jugadores {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 10px;
-    font-size: 0.95rem;
-}
+.tabla-contenedor { padding: 0 20px 20px 20px; border-top: 1px solid var(--border-color); }
+.tabla-Jugadores { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.95rem; }
 .tabla-Jugadores th {
-    color: var(--accent);
-    font-weight: 700;
-    text-align: left;
-    padding: 10px 8px;
-    border-bottom: 1px solid var(--borde);
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    color: var(--text-muted); font-weight: 700; text-align: left;
+    padding: 12px 10px; border-bottom: 2px solid var(--border-color); text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem;
 }
-.tabla-Jugadores td {
-    padding: 10px 8px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    color: var(--text);
-}
+.tabla-Jugadores td { padding: 12px 10px; border-bottom: 1px solid var(--border-color); color: var(--text-main); }
+.tabla-Jugadores tr:hover td { background-color: var(--input-bg); }
+.col-numero { width: 60px; text-align: center !important; font-weight: 800; color: var(--text-main) !important; }
 
-.tabla-Jugadores tr:hover td {
-    background-color: rgba(255, 255, 255, 0.04);
+/* ---------- VISTA PARTIDOS ---------- */
+.lista-partidos { list-style: none; display: flex; flex-direction: column; gap: 15px; }
+.lista-partidos li {
+    background: var(--surface-glass); display: grid;
+    grid-template-areas: "info info info" "local estado visitante" "golLocal . golVisitante";
+    gap: 15px; padding: 20px; border: 1px solid var(--border-color); border-radius: 16px;
+    box-shadow: var(--shadow-soft); transition: var(--transition);
 }
+.lista-partidos li:hover { transform: translateY(-2px); border-color: var(--accent-red); }
 
-.col-numero {
-    width: 50px;
-    text-align: center !important;
-    font-weight: 800;
-    color: var(--primary) !important;
-}
-.col-nombre {
-    font-weight: 500;
-}
+.InfoPartido { grid-area: info; display: flex; justify-content: space-between; font-weight: 600; color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+.Local, .Visitante { font-weight: 700; font-size: 1.1rem; color: var(--text-main); }
+.estado { grid-area: estado; display: flex; flex-direction: column; align-items: center; }
+.estado strong { color: var(--text-main); font-size: 1.2rem; }
+.estado small { color: var(--accent-red); font-weight: 700; text-transform: uppercase; font-size: 0.75rem; margin-top: 4px; }
+.golesLocal { grid-area: golLocal; text-align: left; font-size: 1.5rem; font-weight: 800; color: var(--text-main); }
+.golesVisita { grid-area: golVisitante; text-align: right; font-size: 1.5rem; font-weight: 800; color: var(--text-main); }
 
-.modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.75);
-    backdrop-filter: blur(8px);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-}
-.modal-contenido {
-    background-color: rgba(20, 20, 20, 0.95);
-    border: 1px solid var(--borde);
-    border-radius: 16px;
-    padding: 25px;
-    width: 90%;
-    max-width: 380px;
-    text-align: center;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
-}
-.modal-contenido h3 {
-    color: var(--primary);
-    margin-bottom: 20px;
-    font-size: 1.25rem;
-}
-.modal-botones-equipos {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 16px;
-}
-.btn-modal-equipo {
-    background: linear-gradient(180deg, #92154d, #8e165c);
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    padding: 14px;
-    border-radius: 10px;
-    font-size: 1.05rem;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(244, 6, 58, 0.4);
-    transition: transform 0.15s;
-}
-.btn-modal-equipo:hover {
-    transform: translateY(-2px);
-}
-.btn-modal-cancelar {
-    background: transparent;
-    color: var(--text);
-    opacity: 0.8;
-    border: 1px solid var(--borde);
-    padding: 10px;
-    border-radius: 8px;
-    width: 100%;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.info-partida-mini{
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--text);
-    opacity: 0.7;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    margin-top: 10px;
-}
-
-.lista-partidos li{
-    display: grid;
-    grid-template-areas:
-        "info info info"
-        "local estado visitante"
-        "golLocal . golVisitante";
-    gap: 12px;
-    padding: 16px;
-    border: 2px solid var(--borde);
-    border-radius: 8px;
-    margin-bottom: 12px;
-    list-style: none;
-    box-shadow: 4px 4px 12px rgba(244, 6, 58, 0.4);
-}
-
-.InfoPartido{
-    grid-area: info;
-    display: flex;
-    justify-content: space-between;
-    font-weight: bold;
-}
-
-.Local{
-    grid-area: local;
-    text-align: left;
-    font-weight: bold;
-}
-
-.estado{
-    grid-area: estado;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.Visitante{
-    grid-area: visitante;
-    text-align: right;
-    font-weight: bold;
-}
-
-.golesLocal{
-    grid-area: golLocal;
-    text-align: left;
-    font-size: 1.2rem;
-    font-weight: 800;
-    color: var(--primary);
-}
-
-.golesVisita{
-    grid-area: golVisitante;
-    text-align: right;
-    font-size: 1.2rem;
-    font-weight: 800;
-    color: var(--primary);
-}
-
-body.modo-oscuro {
-    background-color: #121212 !important;
-    color: #ffffff !important;
-}
-
-body.modo-oscuro .card-form,
-body.modo-oscuro .tarjeta-partido,
-body.modo-oscuro .equipo-acordeon {
-    background-color: #1e1e1e !important;
-    color: #ffffff !important;
-}
-
-#contenedorActas {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    max-width: 650px;
-    margin: 0 auto;
-    margin-top: 20px;
-}
-
-
+/* ---------- ACTAS ---------- */
+#contenedorActas { display: flex; flex-direction: column; gap: 25px; max-width: 700px; margin: 30px auto 0 auto; }
 .acta-card {
-    background-color: rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(10px);
-    border: 1px solid var(--borde);
-    border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-    transition: transform 0.2s, border-color 0.2s;
+    background-color: var(--surface-glass); backdrop-filter: blur(20px);
+    border: 1px solid var(--border-color); border-radius: 20px; padding: 30px;
+    box-shadow: var(--shadow-soft); transition: var(--transition);
 }
-
-.acta-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--accent);
-}
-
-
+.acta-card:hover { transform: translateY(-5px); border-color: var(--accent-red); }
 .acta-card h3 {
-    color: var(--primary);
-    font-size: 1.25rem;
-    font-weight: 800;
-    text-align: center;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 12px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--borde);
+    color: var(--text-main); font-size: 1.8rem; font-weight: 800;
+    text-align: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid var(--border-color);
 }
-
-
-.acta-card p {
-    color: var(--text);
-    font-size: 0.92rem;
-    margin-bottom: 6px;
-    opacity: 0.9;
-}
-
+.acta-card p { color: var(--text-main); font-size: 0.95rem; margin-bottom: 8px; display: flex; justify-content: space-between; }
 .acta-card p:nth-of-type(3) {
-    background-color: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--borde);
-    color: var(--primary);
-    font-size: 1.15rem;
-    font-weight: 800;
-    text-align: center;
-    padding: 10px;
-    border-radius: 8px;
-    margin: 14px 0;
+    background-color: var(--input-bg); border: 1px solid var(--border-color); color: var(--accent-red);
+    font-size: 1.5rem; font-weight: 800; text-align: center; padding: 15px; border-radius: 12px; margin: 20px 0; font-family: var(--font-mono);
 }
-
-
-.acta-card h4 {
-    color: var(--accent);
-    font-size: 0.95rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-top: 14px;
-    margin-bottom: 8px;
-}
-
-.acta-card ul {
-    list-style: none;
-    padding: 0;
-}
-
+.acta-card h4 { color: var(--text-muted); font-size: 1.1rem; font-weight: 700; text-transform: uppercase; margin-top: 20px; margin-bottom: 10px; letter-spacing: 1px; }
+.acta-card ul { list-style: none; padding: 0; }
 .acta-card ul li {
-    background-color: rgba(0, 0, 0, 0.25);
-    border: 1px solid var(--borde);
-    padding: 8px 12px;
-    border-radius: 6px;
-    margin-bottom: 6px;
-    color: var(--text);
-    font-size: 0.9rem;
+    background-color: var(--input-bg); border: 1px solid var(--border-color);
+    padding: 12px 16px; border-radius: 10px; margin-bottom: 8px; color: var(--text-main); font-size: 0.9rem;
 }
 
-.acta-card ul li:last-child {
-    margin-bottom: 0;
-}
+/* ---------- CONFIGURACIÓN ---------- */
+#VistaConfig { max-width: 540px; margin: 0 auto; }
+.config-opcion { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); }
+.config-opcion label { font-size: 1rem; font-weight: 600; color: var(--text-main); }
+.config-opcion input[type="text"] { width: 55%; }
+.config-opcion input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--accent-red); cursor: pointer; }
 
-
-
-#VistaConfig {
-    max-width: 520px;
-    margin:0 auto;
-}
-
-.config-card{
-    background-color: rgba(0,0,0,0.5);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 16px;
-    padding: 30px;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-}
-
-.config-card h3{
-    color: var(--primary);
-    font-size: 1.1rem;
-    margin-bottom:20px;
-    border-bottom: 1px solid var(--borde);
-    padding-bottom: 10px;
-}
-
-.config-opcion{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-}
-
-.config-opcion label{
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--text);
-}
-
-.config-opcion input[type="text"] {
-    background-color: rgba(0, 0, 0, 0.35);
-    color: var(--primary);
-    border: 1px solid var(--borde);
-    padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    width: 55%;
-    outline: none;
-    transition: border-color 0.2s;
-}
-.config-opcion input[type="text"]:focus {
-    border-color: var(--accent);
-}
-.config-opcion input[type="checkbox"] {
-    width: 20px;
-    height: 20px;
-    accent-color: var(--accent);
-    cursor: pointer;
-}
-
-.card-admin {
-    border: 1px solid #38bdf8;
-    background: linear-gradient(180deg, rgba(56, 189, 248, 0.25) 0%, rgba(10, 20, 30, 0.7) 100%);
-    box-shadow: 0 4px 15px rgba(56, 189, 248, 0.2);
-    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-}
-
-.card-admin:hover {
-    transform: translateY(-4px);
-    border-color: #7dd3fc;
-    box-shadow: 0 8px 25px rgba(56, 189, 248, 0.4);
-}
-
-.card-admin-peligro{
-    border: 1px solid rgb(160, 40, 40);
-    background: linear-gradient(180deg, rgb(239, 68, 68)0%,rgba(58, 20, 20, 0.5)100%);
-}
-
-.card-admin-peligro:hover{
-    border-color: #ef4444;
-    box-shadow: 0 8px 20px rgba(239,68,68,0.25);
-}
-
+/* ---------- BOTONES EXTRA ADMIN ---------- */
 .btn-suspender {
-    grid-column: 1 / -1;
-    background-color: rgba(220, 38, 38, 0.2);
-    color: #fca5a5;
-    border: 1px solid rgba(220, 38, 38, 0.5);
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    cursor: pointer;
-    margin-top: 8px;
-    transition: background-color 0.2s, color 0.2s;
+    grid-column: 1 / -1; background-color: rgba(220, 38, 38, 0.1); color: #ff4444;
+    border: 1px solid rgba(220, 38, 38, 0.3); padding: 10px 14px; border-radius: 10px;
+    font-size: 0.9rem; font-weight: 700; cursor: pointer; margin-top: 10px; transition: var(--transition);
 }
-.btn-suspender:hover {
-    background-color: #dc2626;
-    color: #ffffff;
-}
-
- 
-
-
+.btn-suspender:hover { background-color: #ef4444; color: #ffffff; }
 .btn-iniciar-partido {
-    grid-column: 1 / -1;
-    background-color: rgba(34, 197, 94, 0.2);
-    color: #86efac;
-    border: 1px solid rgba(34, 197, 94, 0.5);
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    cursor: pointer;
-    margin-top: 8px;
-    transition: background-color 0.2s, color 0.2s;
+    grid-column: 1 / -1; background-color: rgba(34, 197, 94, 0.1); color: #16a34a;
+    border: 1px solid rgba(34, 197, 94, 0.3); padding: 10px 14px; border-radius: 10px;
+    font-size: 0.9rem; font-weight: 700; cursor: pointer; margin-top: 10px; transition: var(--transition);
 }
-.btn-iniciar-partido:hover {
-    background-color: #16a34a;
-    color: #ffffff;
-}
+.btn-iniciar-partido:hover { background-color: #16a34a; color: #ffffff; }
+
+/* ---------- MENSAJES DE ERROR / ÉXITO ---------- */
 .error-message {
-    background-color: rgba(220, 38, 38, 0.2);
-    color: #fca5a5;
-    border: 1px solid rgba(220, 38, 38, 0.5);
-    padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    margin-top: 12px;
-    margin-bottom: 12px;
-    text-align: center;
-    max-width: 520px;
-    margin-left: auto;
-    margin-right: auto;
+    background-color: rgba(220, 38, 38, 0.15); color: #ff4444;
+    border: 1px solid rgba(220, 38, 38, 0.3); padding: 12px 16px; border-radius: 12px;
+    font-size: 0.95rem; font-weight: 600; margin: 15px auto; text-align: center; max-width: 520px;
+}
+.error-message.exito { background-color: rgba(22, 163, 74, 0.15); color: #16a34a; border-color: rgba(22, 163, 74, 0.3); }
+
+/* ---------- NOTIFICACIONES (TOASTS) ---------- */
+#toast-container {
+    position: fixed; top: 20px; right: 20px; z-index: 9999;
+    display: flex; flex-direction: column; gap: 10px; pointer-events: none;
 }
 
-
-#VistaEquipos input[type="text"],
-input[placeholder*="Buscar"] {
-    width: 100%;
-    max-width: 500px;
-    display: block;
-    margin: 0 auto 24px auto;
-    background-color: rgba(0, 0, 0, 0.25);
-    color: var(--primary);
-    border: 1px solid var(--borde);
-    padding: 12px 16px;
-    border-radius: 10px;
-    font-size: 0.95rem;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+/* ---------- RESPONSIVE (Mobile First) ---------- */
+@media (max-width: 768px) {
+    .navbar { padding: 16px; flex-direction: column; gap: 15px; }
+    .usuario-panel, .acceso-panel { width: 100%; justify-content: center; }
+    .container { margin: 20px auto; padding: 0 15px; }
+    .grid-menu-hub { grid-template-columns: 1fr; }
+    .acciones-partido { grid-template-columns: 1fr; }
+    .btn-FinalizarPartido { grid-column: span 1; }
+    .card-form, .config-card, .acta-card { padding: 25px; }
+    .marcador-goles { font-size: 3rem; }
+    #cronometroPartido { font-size: 3.5rem; }
+    .lista-partidos li { grid-template-areas: "info info" "local visitante" "golLocal golVisitante" "estado estado"; text-align: center; }
+    .Local, .golesLocal { text-align: center; }
+    .Visitante, .golesVisita { text-align: center; }
+    
+    #toast-container { top: 10px; right: 10px; left: 10px; }
 }
 
-#VistaEquipos input[type="text"]:focus,
-input[placeholder*="Buscar"]:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 10px rgba(233, 124, 171, 0.3);
-}
-
-.logo h1::before {
-    content: "⚽ ";
-    margin-right: 6px;
-    font-size: 1.5rem;
-    vertical-align: middle;
-}
-
-/* MODO CLAROOO LOS CONTENEDORES MAS CLAROS!! */
-
-@media (prefers-color-scheme: light) {
-    :root {
-        --text: #30232B;
-        --background: #FCEBF2;
-        --primary: #570F2E;
-        --secondary: #FFFFFF;
-        --accent: #CF5530;
-        --borde: rgba(87, 15, 46, 0.14);
-        --btn-text: #FFFFFF;
-        --nav-bg: rgba(255, 255, 255, 0.92);
-    }
-
-    body {
-        background: linear-gradient(
-            145deg,
-            #FFF9FC 0%,
-            #FCEBF2 55%,
-            #F8E1EB 100%
-        );
-        color: var(--text);
-    }
-
-    .navbar {
-        background: rgba(255, 255, 255, 0.92);
-        border-bottom: 1px solid #EBD3DF;
-        box-shadow: 0 3px 14px rgba(87, 15, 46, 0.04);
-    }
-
-    .card-form,
-    .config-card {
-        background: rgba(255, 255, 255, 0.88);
-        border: 1px solid #E9C8D7;
-        box-shadow: 0 12px 35px rgba(87, 15, 46, 0.09);
-        backdrop-filter: blur(12px);
-    }
-
-    .form-group input,
-    .form-group select,
-    .config-opcion input[type="text"],
-    #VistaEquipos input[type="text"],
-    input[placeholder*="Buscar"] {
-        background: #FFFCFE;
-        color: #30232B;
-        border: 1px solid #DCC0CE;
-    }
-
-    .form-group input::placeholder,
-    #VistaEquipos input::placeholder,
-    input[placeholder*="Buscar"]::placeholder {
-        color: #8B7B85;
-    }
-
-    .form-group input:focus,
-    .form-group select:focus,
-    .config-opcion input[type="text"]:focus {
-        outline: none;
-        border-color: #9A426B;
-        box-shadow: 0 0 0 3px rgba(154, 66, 107, 0.12);
-    }
-
-    .btn-guardar {
-        background: linear-gradient(135deg, #790F3D, #570F2E);
-        color: #FFFFFF;
-        box-shadow: 0 5px 14px rgba(87, 15, 46, 0.17);
-    }
-
-    .btn-guardar:hover {
-        background: #94184D;
-        color: #FFFFFF;
-    }
-
-    .hub-card,
-    .acta-card,
-    .card-marcador,
-    .marcador-equipos,
-    .equipo-acordeon,
-    .historial-eventos {
-        background: rgba(255, 255, 255, 0.82);
-        border: 1px solid #E9D2DE;
-        box-shadow: 0 5px 18px rgba(87, 15, 46, 0.06);
-    }
-
-    .hub-card:hover,
-    .acta-card:hover {
-        background: #FFFFFF;
-        border-color: #B66A88;
-    }
-
-    .modal-contenido {
-        background: #FFFAFC;
-        color: #30232B;
-        border: 1px solid #E9C8D7;
-        box-shadow: 0 12px 35px rgba(49, 12, 29, 0.18);
-    }
-
-    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-        filter: none;
-    }
-}
-
-
-body {
-    background-image: url("./fondo-futbolclaro.png") !important;
-    background-size: cover !important;
-    background-position: center center !important;
-    background-repeat: no-repeat !important;
-    background-attachment: fixed !important;
-}
-
-
-body.modo-oscuro {
-    background-image: url("./fondo-futbol.png") !important;
-    background-size: cover !important;
-    background-position: center center !important;
-    background-repeat: no-repeat !important;
-    background-attachment: fixed !important;
-}
-
-
-body.modo-claro {
-    background-image: url("./fondo-futbolclaro.png") !important;
-    background-size: cover !important;
-    background-position: center center !important;
-    background-repeat: no-repeat !important;
-    background-attachment: fixed !important;
-}
-
-
-@media (prefers-color-scheme: dark) {
-    body:not(.modo-claro) {
-        background-image: url("./fondo-futbol.png") !important;
-    }
-}
-
-
+/* Ocultar parpadeo de Alpine.js */
+[x-cloak] { display: none !important; }
