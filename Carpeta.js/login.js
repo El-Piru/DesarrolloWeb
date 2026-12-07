@@ -1,63 +1,78 @@
-const inicioSesion = document.getElementById('formLogin');
-if (inicioSesion) {
-    inicioSesion.addEventListener('submit', async function(e) {
+const formLogin = document.getElementById('formLogin');
+
+if (formLogin) {
+    const inputUsuario = document.getElementById('inputUsuario');
+    const inputPassword = document.getElementById('inputPassword');
+    const errorLogin = document.getElementById('errorLogin');
+    const btnSubmit = formLogin.querySelector('button[type="submit"]');
+
+    function setCargando(cargando) {
+        if (!btnSubmit) return;
+        btnSubmit.disabled = cargando;
+        btnSubmit.textContent = cargando ? 'Verificando…' : 'Iniciar Sesión';
+    }
+
+    formLogin.addEventListener('submit', async function (e) {
         e.preventDefault();
-
-        const errorLogin = document.getElementById('errorLogin');
         errorLogin.hidden = true;
+        setCargando(true);
 
-        const usuario = document.getElementById('inputUsuario').value.trim();
-        const clave = document.getElementById('inputPassword').value;
+        const usuario = inputUsuario.value.trim();
+        const clave = inputPassword.value;
 
         try {
             const response = await fetch('/api/login', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ usuario, clave })
             });
             const resultado = await response.json();
-            
-            if(!response.ok) {
-                alert(resultado.mensaje || 'No fue posible iniciar sesión.');
+
+            if (!response.ok) {
+                errorLogin.textContent = resultado.mensaje || 'No fue posible iniciar sesión.';
+                errorLogin.hidden = false;
+                setCargando(false);
                 return;
             }
+
+            // Guardar Token JWT
             sessionStorage.setItem('token', resultado.token);
             document.getElementById('userBadge').innerText = `${resultado.rol}: ${resultado.usuario}`;
-            
-            alert('Inicio de sesión exitoso. Bienvenido ' + resultado.usuario + '!');
-            
+
+            mostrarToast(`Bienvenido, ${resultado.usuario}`, 'exito');
+
+            // Cargar datos de Mongo
             await cargarPartidos();
             if (window.Alpine && Alpine.store('equipos')) {
                 await Alpine.store('equipos').cargarPropios();
             }
 
-            if(resultado.rol === 'Admin') {
+            formLogin.reset();
+            if (resultado.rol === 'Admin') {
                 mostrarVista('VistaMenuAdmin');
-            } else{
+            } else {
                 mostrarVista('VistaMenuArbitro');
             }
         } catch (error) {
             console.error('No se pudo conectar con la API:', error);
+            errorLogin.textContent = 'No se pudo conectar con el servidor.';
             errorLogin.hidden = false;
+        } finally {
+            setCargando(false);
         }
     });
+
+    inputUsuario?.addEventListener('input', () => errorLogin.hidden = true);
+    inputPassword?.addEventListener('input', () => errorLogin.hidden = true);
 }
 
-const btnCerrarSesion = document.getElementById('cerrarSesion');
-if (btnCerrarSesion) {
-    btnCerrarSesion.addEventListener('click', function() {
-        sessionStorage.removeItem('token');
-        mostrarVista('VistaInicioSesión');
-        limpiarEstadoPartidos();
-        if (window.Alpine && Alpine.store('equipos')) {
-            Alpine.store('equipos').lista = Alpine.store('equipos').lista.filter(e => !e._propio);
-        }
-        document.getElementById('userBadge').innerText = '';
-    });
-}
-
-document.getElementById('btnRegistro')?.addEventListener('click', function() {
-    mostrarVista('VistaRegistro');
+document.getElementById('cerrarSesion')?.addEventListener('click', function () {
+    sessionStorage.removeItem('token');
+    limpiarEstadoPartidos();
+    if (window.Alpine && Alpine.store('equipos')) {
+        Alpine.store('equipos').lista = Alpine.store('equipos').lista.filter(e => !e._propio);
+    }
+    document.getElementById('userBadge').innerText = '';
+    mostrarToast('Sesión cerrada', 'info');
+    mostrarVista('VistaInicioSesión');
 });
