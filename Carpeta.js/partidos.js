@@ -3,10 +3,10 @@ let partidoEnVivo = null;
 
 function obtenerPartidoActivo() {
     if (partidoEnVivo) {
-        const porId = historialPartidos.find(p => p._id === partidoEnVivo && p.estado === 'En Vivo');
+        const porId = historialPartidos.find(p => p._id === partidoEnVivo && (p.estado === 'En Vivo' || p.estado === 'Entretiempo'));
         if (porId) return porId;
     }
-    return historialPartidos.find(p => p.estado === 'En Vivo') || null;
+    return historialPartidos.find(p => p.estado === 'En Vivo' || p.estado === 'Entretiempo') || null;
 }
 
 function hayPartidoActivo() { return obtenerPartidoActivo() !== null; }
@@ -25,8 +25,8 @@ async function cargarPartidos() {
         if (!response) return;
         if (!response.ok) throw new Error('No se pudieron cargar los partidos.');
         historialPartidos = await response.json();
-        const enVivo = historialPartidos.find(p => p.estado === 'En Vivo');
-        partidoEnVivo = enVivo ? enVivo._id : null;
+        const activo = historialPartidos.find(p => p.estado === 'En Vivo' || p.estado === 'Entretiempo');
+        partidoEnVivo = activo ? activo._id : null;
     } catch (error) {
         console.error('Error al cargar los partidos:', error);
     }
@@ -113,6 +113,10 @@ if (formNuevoPartido) {
         document.getElementById('marcadorVisitaNombre').innerText = visitante;
         document.getElementById('golesLocal').innerText = '0';
         document.getElementById('golesVisita').innerText = '0';
+        
+        document.getElementById('periodoPartido').textContent = 'En Vivo';
+        const btnEntretiempo = document.getElementById('btnEntretiempo');
+        if(btnEntretiempo) btnEntretiempo.textContent = 'Entretiempo';
 
         partidoEnVivo = nuevoPartido._id;
         iniciarCronometro();
@@ -178,7 +182,7 @@ function crearTarjetaPartido(p) {
     if (p.estado === 'Programado' && !esAdmin()) {
         const btnIniciar = document.createElement('button'); btnIniciar.className = 'btn-iniciar-partido'; btnIniciar.textContent = 'Iniciar Partido';
         btnIniciar.onclick = async () => {
-            if (hayPartidoActivo()) { mostrarToast('Ya hay un partido en vivo.', 'peligro'); return; }
+            if (hayPartidoActivo()) { mostrarToast('Ya hay un partido activo.', 'peligro'); return; }
             const response = await fetchConToken(`/api/partidos/${p._id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ estado: 'En Vivo' }) });
             if (!response || !response.ok) { mostrarToast('No se pudo iniciar.', 'peligro'); return; }
             p.estado = 'En Vivo'; partidoEnVivo = p._id;
@@ -188,6 +192,11 @@ function crearTarjetaPartido(p) {
             document.getElementById('marcadorVisitaNombre').innerText = p.visitante;
             document.getElementById('golesLocal').innerText = p.golesLocal;
             document.getElementById('golesVisita').innerText = p.golesVisita;
+            
+            document.getElementById('periodoPartido').textContent = 'En Vivo';
+            const btnEntretiempo = document.getElementById('btnEntretiempo');
+            if(btnEntretiempo) btnEntretiempo.textContent = 'Entretiempo';
+
             renderizarIncidencias(p); iniciarCronometro();
             mostrarToast(`Comenzó ${p.local} vs ${p.visitante}`, 'exito');
             mostrarVista('VistaEnVivo');

@@ -1,6 +1,6 @@
 document.getElementById('btnHubEnVivo')?.addEventListener('click', function () {
     const partido = obtenerPartidoActivo();
-    if (!partido) { mostrarToast('No hay un partido en vivo.', 'peligro'); return; }
+    if (!partido) { mostrarToast('No hay un partido activo.', 'peligro'); return; }
 
     document.getElementById('infoPartidoMini').innerText = `${partido.local} • ${partido.estadio} • ${partido.visitante}`;
     document.getElementById('marcadorLocalNombre').innerText = partido.local;
@@ -8,7 +8,19 @@ document.getElementById('btnHubEnVivo')?.addEventListener('click', function () {
     document.getElementById('golesLocal').innerText = partido.golesLocal;
     document.getElementById('golesVisita').innerText = partido.golesVisita;
     renderizarIncidencias(partido);
-    iniciarCronometro();
+    
+    const btnEntretiempo = document.getElementById('btnEntretiempo');
+    
+    if (partido.estado === 'Entretiempo') {
+        document.getElementById('periodoPartido').textContent = 'Entretiempo';
+        if(btnEntretiempo) btnEntretiempo.textContent = 'Iniciar 2do Tiempo';
+        clearInterval(intervaloCronometro); // Asegurar que está pausado
+    } else {
+        document.getElementById('periodoPartido').textContent = 'En Vivo';
+        if(btnEntretiempo) btnEntretiempo.textContent = 'Entretiempo';
+        iniciarCronometro();
+    }
+    
     mostrarVista('VistaEnVivo');
 });
 
@@ -26,6 +38,11 @@ function iniciarCronometro() {
     clearInterval(intervaloCronometro);
     segundosTranscurridos = 0;
     actualizarCronometroDisplay();
+    intervaloCronometro = setInterval(() => { segundosTranscurridos++; actualizarCronometroDisplay(); }, 1000);
+}
+
+function reanudarCronometro() {
+    clearInterval(intervaloCronometro);
     intervaloCronometro = setInterval(() => { segundosTranscurridos++; actualizarCronometroDisplay(); }, 1000);
 }
 
@@ -251,6 +268,60 @@ document.getElementById('btnConfirmarCambio')?.addEventListener('click', async f
 
 document.getElementById('btnCancelarCambio')?.addEventListener('click', () => modalCambio.style.display = 'none');
 
+
+// ==========================================
+// LÓGICA DEL ENTRETIEMPO
+// ==========================================
+const btnEntretiempo = document.getElementById('btnEntretiempo');
+
+btnEntretiempo?.addEventListener('click', async function () {
+    const partido = obtenerPartidoActivo();
+    if (!partido) { mostrarToast('No hay partido activo.', 'peligro'); return; }
+
+    if (partido.estado === 'En Vivo') {
+        // PASAR A ENTRETIEMPO
+        partido.estado = 'Entretiempo';
+        clearInterval(intervaloCronometro); // Pausa el reloj
+        
+        document.getElementById('periodoPartido').textContent = 'Entretiempo';
+        btnEntretiempo.textContent = 'Iniciar 2do Tiempo';
+        
+        registrarIncidencia('⏸️ Fin del primer tiempo (Entretiempo)');
+        const ok = await guardarEstadoPartido(partido);
+        
+        if (ok) {
+            mostrarToast('Entretiempo iniciado', 'info');
+        } else {
+            // Revertir si falla
+            partido.estado = 'En Vivo';
+            document.getElementById('periodoPartido').textContent = 'En Vivo';
+            btnEntretiempo.textContent = 'Entretiempo';
+            reanudarCronometro();
+        }
+    } 
+    else if (partido.estado === 'Entretiempo') {
+        // INICIAR SEGUNDO TIEMPO
+        partido.estado = 'En Vivo';
+        
+        document.getElementById('periodoPartido').textContent = 'En Vivo';
+        btnEntretiempo.textContent = 'Entretiempo';
+        
+        registrarIncidencia('▶️ Comienzo del segundo tiempo');
+        const ok = await guardarEstadoPartido(partido);
+        
+        if (ok) {
+            reanudarCronometro(); // Reanuda el reloj sin resetear el tiempo
+            mostrarToast('Segundo tiempo iniciado', 'exito');
+        } else {
+            // Revertir si falla
+            partido.estado = 'Entretiempo';
+            document.getElementById('periodoPartido').textContent = 'Entretiempo';
+            btnEntretiempo.textContent = 'Iniciar 2do Tiempo';
+        }
+    }
+});
+
+
 // ==========================================
 // 4. FINALIZAR PARTIDO
 // ==========================================
@@ -273,6 +344,11 @@ if (btnFinalizar) {
         document.getElementById('marcadorLocalNombre').textContent = 'Local';
         document.getElementById('marcadorVisitaNombre').textContent = 'Visita';
         document.getElementById('infoPartidoMini').textContent = 'Local • Estadio • Visita';
+        
+        document.getElementById('periodoPartido').textContent = 'En Vivo';
+        const btnEntretiempo = document.getElementById('btnEntretiempo');
+        if(btnEntretiempo) btnEntretiempo.textContent = 'Entretiempo';
+
         renderizarIncidencias({ incidencias: [] });
 
         mostrarToast('Partido finalizado y guardado en actas.', 'exito');

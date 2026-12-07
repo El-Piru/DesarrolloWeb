@@ -53,7 +53,7 @@ app.post("/api/registro", async (req, res) => {
     const clave = req.body?.clave;
     if (usuario.length < 3 || typeof clave !== "string" || clave.length < 8) {
       return res.status(400).json({
-               mensaje: "Usa un usuario de al menos 3 caracteres y una clave de al menos 8."
+        mensaje: "Usa un usuario de al menos 3 caracteres y una clave de al menos 8."
       });
     }
 
@@ -81,7 +81,7 @@ app.post("/api/login", async (req, res) => {
     const usuarioNormalizado = String(req.body?.usuario || "").trim().toLowerCase();
     const clave = req.body?.clave;
     if (!usuarioNormalizado || typeof clave !== "string" || !clave) {
-              return res.status(400).json({ mensaje: "Completa usuario y clave." });
+      return res.status(400).json({ mensaje: "Completa usuario y clave." });
     }
 
     const persona = await usuarios.findOne({ usuarioNormalizado, activo: true });
@@ -195,8 +195,8 @@ app.post("/api/partidos", autenticar, async (req, res) => {
     }
 
     const usuarioId = new ObjectId(req.auth.id);
-    if (estado === "En Vivo" && await partidos.findOne({ usuarioId, estado: "En Vivo" })) {
-      return res.status(409).json({ mensaje: "Ya tienes un partido en vivo. Finalízalo antes de iniciar otro." });
+    if (estado === "En Vivo" && await partidos.findOne({ usuarioId, estado: { $in: ["En Vivo", "Entretiempo"] } })) {
+      return res.status(409).json({ mensaje: "Ya tienes un partido en vivo o en entretiempo. Finalízalo antes de iniciar otro." });
     }
 
     const documento = {
@@ -242,7 +242,8 @@ app.put("/api/partidos/:id", autenticar, async (req, res) => {
     const actualizacion = {};
 
     if (body.estado !== undefined) {
-      if (!["Programado", "En Vivo", "Finalizado"].includes(body.estado)) {
+      // AGREGA "Entretiempo" AQUÍ
+      if (!["Programado", "En Vivo", "Entretiempo", "Finalizado"].includes(body.estado)) {
         return res.status(400).json({ mensaje: "Estado inválido." });
       }
       actualizacion.estado = body.estado;
@@ -278,11 +279,11 @@ app.put("/api/partidos/:id", autenticar, async (req, res) => {
     if (actualizacion.estado === "En Vivo") {
       const otroEnVivo = await partidos.findOne({
         usuarioId,
-        estado: "En Vivo",
+        estado: { $in: ["En Vivo", "Entretiempo"] },
         _id: { $ne: idPartido }
       });
       if (otroEnVivo) {
-        return res.status(409).json({ mensaje: "Ya tienes otro partido en vivo. Finalízalo antes." });
+        return res.status(409).json({ mensaje: "Ya tienes otro partido activo. Finalízalo antes." });
       }
     }
 
