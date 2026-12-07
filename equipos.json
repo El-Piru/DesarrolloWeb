@@ -2,41 +2,89 @@
     {
         "id": 1,
         "nombre": "Colo-Colo",
-        "jugadores": ["Esteban Pavez", "Arturo Vidal", "Lucas Cepeda", "Brayan Cortés"]
+        "jugadores": [
+            "Brayan Cortés", "Esteban Pavez", "Arturo Vidal", "Lucas Cepeda", 
+            "Leonardo Gil", "Carlos Palacios", "Marcos Bolados", "Guillermo Paiva", 
+            "Alan Saldivia", "Maximiliano Falcón", "Óscar Opazo", "Jeyson Rojas", 
+            "Vicente Pizarro", "Diego Plaza", "Cristián Zavala", "Matías Moya", 
+            "Damián Pizarro", "Fernando de Paul"
+        ]
     },
     {
         "id": 2,
         "nombre": "U. de Chile",
-        "jugadores": ["Marcelo Díaz", "Charles Aránguiz", "Leandro Fernández", "Gabriel Castellón"]
+        "jugadores": [
+            "Gabriel Castellón", "Marcelo Díaz", "Charles Aránguiz", "Leandro Fernández", 
+            "Matías Sepúlveda", "Fabián Hormazábal", "Franco Calderón", "Matías Zaldivia", 
+            "Juan Pablo Gómez", "Marcelo Morales", "Israel Poblete", "Emmanuel Ojeda", 
+            "Maximiliano Guerrero", "Cristian Palacios", "Nicolás Guerra", "Luciano Pons", 
+            "Federico Mateos", "Cristopher Toselli"
+        ]
     },
     {
         "id": 3,
         "nombre": "U. Católica",
-        "jugadores": ["Fernando Zampedri", "Gonzalo Tapia", "Jader Gentil", "Sebastián Pérez"]
+        "jugadores": [
+            "Sebastián Pérez", "Fernando Zampedri", "Gonzalo Tapia", "Jader Gentil", 
+            "Eugenio Mena", "Branco Ampuero", "Gary Kagelmacher", "Alfonso Parot", 
+            "Byron Nieto", "Lucas Menossi", "César Pinares", "Agustín Farías", 
+            "Clemente Montes", "Alexander Aravena", "Francisco Arancibia", "Thomas Gillier", 
+            "Vicente Bernedo", "Bryan González"
+        ]
     },
     {
         "id": 4,
         "nombre": "Cobreloa",
-        "jugadores" : ["Rodolfo González", "Cristián Insaurralde", "Juan Leiva", "Nicolás Avellaneda"]
+        "jugadores": [
+            "Rodolfo González", "Cristián Insaurralde", "Juan Leiva", "Nicolás Avellaneda", 
+            "Jorge Espejo", "Bastián Tapia", "Diego González", "Ramiro González", 
+            "Yerko Águila", "Luciano Parodi", "Kevin Harbottle", "Gastón Rodríguez", 
+            "Ignacio Jara", "Marco Borgnino", "Cristian Unrein", "Nicolás Palma", 
+            "Matías Ballini", "José Tiznado"
+        ]
     },
     {
         "id": 5,
         "nombre": "Audax Italiano",
-        "jugadores" : ["Tomás Ahumada", "Óliver Rojas", "Favian Loyola", "Alessandro Riep"]
+        "jugadores": [
+            "Tomás Ahumada", "Óliver Rojas", "Favian Loyola", "Alessandro Riep", 
+            "Germán Guiffrey", "Marco Fernández", "Daniel Piña", "Nicolás Fernández", 
+            "Emanuel Cecchini", "Leonardo Valencia", "Marco Collao", "Esteban Matus", 
+            "Gonzalo Ríos", "Michael Fuentes", "Ignacio Jaque", "Valentín Aguilera", 
+            "Cristóbal Muñoz", "Luciano Arriagada"
+        ]
     },
     {
         "id": 6,
         "nombre": "Deportes Iquique",
-        "jugadores" : ["Daniel Castillo", "Dilan Rojas", "Juan Bacca", "Bayron Barrera"]
+        "jugadores": [
+            "Daniel Castillo", "Dilan Rojas", "Juan Bacca", "Bayron Barrera", 
+            "Mauricio González", "Joaquín Novillo", "Alonso López", "Hans Salinas", 
+            "Diego Orellana", "Enzo Hoyos", "Bryan Soto", "César González", 
+            "Edson Puch", "Álvaro Ramos", "Steffan Pino", "Matías Blázquez", 
+            "Vicente Durán", "Lucas Ferraz"
+        ]
     },
     {
         "id": 7,
         "nombre": "Huachipato",
-        "jugadores": ["Sebastián Mella", "Maicol León", "Ezequiel Cañete", "Mario Briceño"]
+        "jugadores": [
+            "Sebastián Mella", "Maicol León", "Ezequiel Cañete", "Mario Briceño", 
+            "Benjamín Gazzolo", "Gonzalo Montes", "Felipe Loyola", "Antonio Castillo", 
+            "Nicolás Vargas", "Renzo Malanca", "Santiago Silva", "Julián Brea", 
+            "Cris Martínez", "Maximiliano Gutiérrez", "Thiago Vecino", "Imanol González", 
+            "Claudio Sepúlveda", "Martín Parra"
+        ]
     },
     {
         "id": 8,
         "nombre": "Ñublense",
-        "jugadores": ["Claudio Chandia", "Jovany Campusano", "Alex Valdés", "Lucas Molina"]
+        "jugadores": [
+            "Claudio Chandia", "Jovany Campusano", "Alex Valdés", "Lucas Molina", 
+            "Nicola Pérez", "Bernardo Cerezo", "Rafael Caroca", "Leonel Mena", 
+            "Giovanni Campusano", "Lorenzo Reyes", "Gabriel Graciani", "Patricio Rubio", 
+            "Bayron Oyarzo", "Ismael Sosa", "Pedro Sánchez", "Matías Plaza", 
+            "Branco Provoste", "Cristopher Medina"
+        ]
     }
 ]
