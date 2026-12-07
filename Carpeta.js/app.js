@@ -7,7 +7,7 @@ function mostrarToast(mensaje, tipo = 'info') {
         contenedor = document.createElement('div');
         contenedor.id = 'toast-container';
         contenedor.setAttribute('aria-live', 'polite');
-        contenedor.style.cssText = `position: fixed; top: 20px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; pointer-events: none;`;
+        contenedor.style.cssText = `position: fixed; top: 20px; left: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; pointer-events: none;`;
         document.body.appendChild(contenedor);
     }
 
@@ -20,7 +20,7 @@ function mostrarToast(mensaje, tipo = 'info') {
 
     const toast = document.createElement('div');
     toast.textContent = mensaje;
-    toast.style.cssText = `background: ${c.bg}; color: ${c.fg}; padding: 12px 18px; border-radius: 10px; font-weight: 600; font-size: 0.92rem; box-shadow: 0 8px 24px rgba(0,0,0,0.25); opacity: 0; transform: translateX(20px); transition: opacity 0.2s, transform 0.2s; pointer-events: auto; max-width: 320px;`;
+    toast.style.cssText = `background: ${c.bg}; color: ${c.fg}; padding: 12px 18px; border-radius: 10px; font-weight: 600; font-size: 0.92rem; box-shadow: 0 8px 24px rgba(0,0,0,0.25); opacity: 0; transform: translateX(-20px); transition: opacity 0.2s, transform 0.2s; pointer-events: auto; max-width: 320px;`;
     contenedor.appendChild(toast);
 
     requestAnimationFrame(() => {
@@ -30,7 +30,7 @@ function mostrarToast(mensaje, tipo = 'info') {
 
     setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transform = 'translateX(20px)';
+        toast.style.transform = 'translateX(-20px)';
         setTimeout(() => toast.remove(), 250);
     }, 3000);
 }
@@ -66,6 +66,21 @@ function mostrarVista(idVista) {
 
     if (btnLoginNav) btnLoginNav.style.display = idVista === 'VistaInicioSesión' ? 'none' : 'inline-flex';
     if (btnRegistroNav) btnRegistroNav.style.display = idVista === 'VistaRegistro' ? 'none' : 'inline-flex';
+
+        // Limpiar formularios y errores al cambiar de vista
+    if (idVista === 'VistaInicioSesión') {
+        document.getElementById('formLogin')?.reset();
+        const errLogin = document.getElementById('errorLogin');
+        if (errLogin) errLogin.hidden = true;
+    }
+    if (idVista === 'VistaRegistro') {
+        document.getElementById('formRegistro')?.reset();
+        const errRegistro = document.getElementById('errorRegistro');
+        if (errRegistro) {
+            errRegistro.hidden = true;
+            errRegistro.classList.remove('exito');
+        }
+    }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
