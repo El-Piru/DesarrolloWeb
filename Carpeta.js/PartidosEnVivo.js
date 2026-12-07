@@ -1,348 +1,286 @@
+document.getElementById('btnHubEnVivo')?.addEventListener('click', function () {
+    const partido = obtenerPartidoActivo();
+    if (!partido) { mostrarToast('No hay un partido en vivo.', 'peligro'); return; }
 
-
-/* ============================================================
-   1. CRONÓMETRO
-   ============================================================ */
+    document.getElementById('infoPartidoMini').innerText = `${partido.local} • ${partido.estadio} • ${partido.visitante}`;
+    document.getElementById('marcadorLocalNombre').innerText = partido.local;
+    document.getElementById('marcadorVisitaNombre').innerText = partido.visitante;
+    document.getElementById('golesLocal').innerText = partido.golesLocal;
+    document.getElementById('golesVisita').innerText = partido.golesVisita;
+    renderizarIncidencias(partido);
+    iniciarCronometro();
+    mostrarVista('VistaEnVivo');
+});
 
 let segundosTranscurridos = 0;
 let intervaloCronometro = null;
 
 function actualizarCronometroDisplay() {
-    const minutos = Math.floor(segundosTranscurridos / 60);
-    const segundos = segundosTranscurridos % 60;
-
-    const minFormateados = String(minutos).padStart(2, '0');
-    const segFormateados = String(segundos).padStart(2, '0');
-
+    const min = String(Math.floor(segundosTranscurridos / 60)).padStart(2, '0');
+    const seg = String(segundosTranscurridos % 60).padStart(2, '0');
     const crono = document.getElementById('cronometroPartido');
-    if (crono) crono.textContent = `${minFormateados}:${segFormateados}`;
+    if (crono) crono.innerText = `${min}:${seg}`;
 }
 
 function iniciarCronometro() {
     clearInterval(intervaloCronometro);
     segundosTranscurridos = 0;
     actualizarCronometroDisplay();
-
-    intervaloCronometro = setInterval(() => {
-        segundosTranscurridos++;
-        actualizarCronometroDisplay();
-    }, 1000);
+    intervaloCronometro = setInterval(() => { segundosTranscurridos++; actualizarCronometroDisplay(); }, 1000);
 }
 
-/* ============================================================
-   2. INCIDENCIAS (sin XSS)
-   ============================================================ */
-
-/**
- * Añade una incidencia al listado.
- * @param {string} textoEvento
- */
-function registrarIncidencia(textoEvento) {
-    const lista = document.getElementById('ListaEventos');
-    if (!lista) return;
-
-    // Quitar mensaje vacío si existe
-    lista.querySelector('.Evento-vacio')?.remove();
-
-    const minutoActual = Math.floor(segundosTranscurridos / 60) + 1;
-
-    const item = document.createElement('li');
-
-    const strong = document.createElement('strong');
-    strong.textContent = `Min ${minutoActual}':`;
-
-    item.appendChild(strong);
-    item.appendChild(document.createTextNode(' ' + textoEvento));
-
-    lista.appendChild(item);
-}
-
-/* ============================================================
-   3. HELPERS DE MODALES
-   ============================================================ */
-
-function cerrarModales() {
-    ['modalGol', 'modalTarjeta', 'modalCambio'].forEach(id => {
-        const m = document.getElementById(id);
-        if (m) m.style.display = 'none';
+async function guardarEstadoPartido(partido = obtenerPartidoActivo()) {
+    if (!partido) return false;
+    const response = await fetchConToken(`/api/partidos/${partido._id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ golesLocal: partido.golesLocal, golesVisita: partido.golesVisita, incidencias: partido.incidencias, estado: partido.estado })
     });
-}
-
-// Escape cierra modales
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') cerrarModales();
-});
-
-// Click fuera cierra modales
-['modalGol', 'modalTarjeta', 'modalCambio'].forEach(id => {
-    const modal = document.getElementById(id);
-    if (!modal) return;
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) modal.style.display = 'none';
-    });
-});
-
-/* ============================================================
-   4. VERIFICAR PARTIDO ACTIVO
-   ============================================================ */
-
-function chequearPartidoActivo() {
-    if (typeof hayPartidoActivo !== 'function' || !hayPartidoActivo()) {
-        if (typeof mostrarToast === 'function') {
-            mostrarToast('No hay un partido activo en este momento.', 'peligro');
-        }
+    if (!response) return false;
+    if (!response.ok) {
+        const err = await response.json();
+        mostrarToast(err.mensaje || 'No se pudo guardar.', 'peligro');
         return false;
     }
     return true;
 }
 
-/* ============================================================
-   5. NAVEGACIÓN AL TABLERO
-   ============================================================ */
+function renderizarIncidencias(partido) {
+    const lista = document.getElementById('ListaEventos');
+    if (!lista) return;
+    lista.innerHTML = '';
+    if (!partido.incidencias || partido.incidencias.length === 0) {
+        const li = document.createElement('li'); li.className = 'Evento-vacio'; li.textContent = 'No hay incidencias registradas.';
+        lista.append(li);
+    } else {
+        partido.incidencias.forEach(inc => { const li = document.createElement('li'); li.textContent = inc; lista.append(li); });
+    }
+}
 
-document.getElementById('btnHubEnVivo')?.addEventListener('click', () => {
-    if (typeof mostrarVista === 'function') mostrarVista('VistaEnVivo');
-    // NO reiniciar cronómetro aquí: si ya estaba corriendo, sigue
-});
+function registrarIncidencia(textoEvento) {
+    const partido = obtenerPartidoActivo();
+    if (!partido) return;
+    const minuto = Math.floor(segundosTranscurridos / 60) + 1;
+    const textoPlano = `Min ${minuto}': ${textoEvento}`;
+    partido.incidencias.push(textoPlano);
 
-/* ============================================================
-   6. GOL
-   ============================================================ */
+    const lista = document.getElementById('ListaEventos');
+    lista.querySelector('.Evento-vacio')?.remove();
+    const item = document.createElement('li'); item.textContent = textoPlano; lista.append(item);
+}
 
 const modalGol = document.getElementById('modalGol');
 const btnGolLocal = document.getElementById('btnGolLocal');
 const btnGolVisita = document.getElementById('btnGolVisita');
 
 document.getElementById('btnGol')?.addEventListener('click', () => {
-    if (!chequearPartidoActivo()) return;
-
-    const local = document.getElementById('marcadorLocalNombre')?.textContent || 'Local';
-    const visitante = document.getElementById('marcadorVisitaNombre')?.textContent || 'Visita';
-
-    if (btnGolLocal) btnGolLocal.textContent = `Gol de ${local}`;
-    if (btnGolVisita) btnGolVisita.textContent = `Gol de ${visitante}`;
-
+    if (!hayPartidoActivo()) { mostrarToast('No hay partido activo.', 'peligro'); return; }
+    btnGolLocal.innerText = `Gol de ${document.getElementById('marcadorLocalNombre').innerText}`;
+    btnGolVisita.innerText = `Gol de ${document.getElementById('marcadorVisitaNombre').innerText}`;
     modalGol.style.display = 'flex';
 });
 
-btnGolLocal?.addEventListener('click', () => {
-    if (!chequearPartidoActivo()) return;
-
+btnGolLocal?.addEventListener('click', async () => {
+    if (!hayPartidoActivo()) return;
     const partido = obtenerPartidoActivo();
-    const local = document.getElementById('marcadorLocalNombre').textContent;
-
     partido.golesLocal++;
-    document.getElementById('golesLocal').textContent = partido.golesLocal;
-
-    registrarIncidencia(`⚽ ¡GOL de ${local}!`);
+    registrarIncidencia(`⚽ ¡GOL de ${document.getElementById('marcadorLocalNombre').innerText}!`);
+    const ok = await guardarEstadoPartido();
+    if (!ok) { partido.golesLocal--; partido.incidencias.pop(); renderizarIncidencias(partido); return; }
+    document.getElementById('golesLocal').innerText = partido.golesLocal;
     modalGol.style.display = 'none';
-
-    if (typeof mostrarToast === 'function') {
-        mostrarToast(`Gol de ${local}`, 'exito');
-    }
+    mostrarToast('¡Gol registrado!', 'exito');
 });
 
-btnGolVisita?.addEventListener('click', () => {
-    if (!chequearPartidoActivo()) return;
-
+btnGolVisita?.addEventListener('click', async () => {
+    if (!hayPartidoActivo()) return;
     const partido = obtenerPartidoActivo();
-    const visitante = document.getElementById('marcadorVisitaNombre').textContent;
-
     partido.golesVisita++;
-    document.getElementById('golesVisita').textContent = partido.golesVisita;
-
-    registrarIncidencia(`⚽ ¡GOL de ${visitante}!`);
+    registrarIncidencia(`⚽ ¡GOL de ${document.getElementById('marcadorVisitaNombre').innerText}!`);
+    const ok = await guardarEstadoPartido();
+    if (!ok) { partido.golesVisita--; partido.incidencias.pop(); renderizarIncidencias(partido); return; }
+    document.getElementById('golesVisita').innerText = partido.golesVisita;
     modalGol.style.display = 'none';
-
-    if (typeof mostrarToast === 'function') {
-        mostrarToast(`Gol de ${visitante}`, 'exito');
-    }
+    mostrarToast('¡Gol registrado!', 'exito');
 });
 
-document.getElementById('btnCancelarGol')?.addEventListener('click', () => {
-    modalGol.style.display = 'none';
-});
+document.getElementById('btnCancelarGol')?.addEventListener('click', () => modalGol.style.display = 'none');
 
-/* ============================================================
-   7. TARJETAS
-   ============================================================ */
-
+// ==========================================
+// 2. TARJETAS
+// ==========================================
 let tipoTarjetaActual = 'Amarilla';
 const modalTarjeta = document.getElementById('modalTarjeta');
-const btnTarjetaLocal = document.getElementById('btnTarjetaLocal');
-const btnTarjetaVisita = document.getElementById('btnTarjetaVisita');
-const inputJugador = document.getElementById('inputJugadorTarjeta');
+const selectEquipoTarjeta = document.getElementById('selectEquipoTarjeta');
+const selectJugadorTarjeta = document.getElementById('selectJugadorTarjeta');
+
+function obtenerJugadores(nombreEquipo) {
+    const lista = (window.Alpine && Alpine.store('equipos')?.lista) || [];
+    const equipo = lista.find(e => e.nombre === nombreEquipo);
+    return equipo?.jugadores || [];
+}
+
+function llenarSelect(select, valores, textoVacio) {
+    if (!select) return;
+    select.innerHTML = '';
+    const vacia = document.createElement('option');
+    vacia.value = ''; vacia.textContent = textoVacio;
+    select.appendChild(vacia);
+    valores.forEach(function (valor) {
+        const opcion = document.createElement('option');
+        opcion.value = valor; opcion.textContent = valor;
+        select.appendChild(opcion);
+    });
+}
+
+function llenarSelectEquipos(select, partido) {
+    if (!select) return;
+    select.innerHTML = '';
+    [partido.local, partido.visitante].forEach(function(nombre) {
+        const opcion = document.createElement('option');
+        opcion.value = nombre; opcion.textContent = nombre;
+        select.appendChild(opcion);
+    });
+}
+
+function cargarJugadoresTarjeta() {
+    llenarSelect(selectJugadorTarjeta, obtenerJugadores(selectEquipoTarjeta.value), 'Selecciona un jugador');
+}
+
+selectEquipoTarjeta?.addEventListener('change', cargarJugadoresTarjeta);
 
 function abrirModalTarjeta(tipo, titulo) {
+    const partido = obtenerPartidoActivo();
+    if (!partido) return;
     tipoTarjetaActual = tipo;
-
-    const tituloEl = document.getElementById('tituloModalTarjeta');
-    if (tituloEl) tituloEl.textContent = titulo;
-
-    const local = document.getElementById('marcadorLocalNombre')?.textContent || 'Local';
-    const visitante = document.getElementById('marcadorVisitaNombre')?.textContent || 'Visita';
-
-    if (btnTarjetaLocal) btnTarjetaLocal.textContent = local;
-    if (btnTarjetaVisita) btnTarjetaVisita.textContent = visitante;
-    if (inputJugador) inputJugador.value = '';
-
+    document.getElementById('tituloModalTarjeta').innerText = titulo;
+    llenarSelectEquipos(selectEquipoTarjeta, partido);
+    cargarJugadoresTarjeta();
     modalTarjeta.style.display = 'flex';
-    setTimeout(() => inputJugador?.focus(), 50);
 }
 
 document.getElementById('btnAmarilla')?.addEventListener('click', () => {
-    if (!chequearPartidoActivo()) return;
+    if (!hayPartidoActivo()) { mostrarToast('No hay partido activo.', 'peligro'); return; }
     abrirModalTarjeta('Amarilla', 'Tarjeta Amarilla');
 });
 
 document.getElementById('btnRoja')?.addEventListener('click', () => {
-    if (!chequearPartidoActivo()) return;
+    if (!hayPartidoActivo()) { mostrarToast('No hay partido activo.', 'peligro'); return; }
     abrirModalTarjeta('Roja', 'Tarjeta Roja');
 });
 
-function registrarTarjeta(equipo) {
-    const jugador = inputJugador?.value.trim();
+document.getElementById('btnConfirmarTarjeta')?.addEventListener('click', async function() {
+    const equipo = selectEquipoTarjeta.value;
+    const jugador = selectJugadorTarjeta.value;
+    if (obtenerJugadores(equipo).length > 0 && !jugador) {
+        mostrarToast('Selecciona al jugador que recibió la tarjeta.', 'peligro');
+        return;
+    }
     const detalle = jugador ? ` - ${jugador}` : '';
     const icono = tipoTarjetaActual === 'Amarilla' ? '🟨' : '🟥';
 
     registrarIncidencia(`${icono} Tarjeta ${tipoTarjetaActual}: ${equipo}${detalle}`);
-    modalTarjeta.style.display = 'none';
-
-    if (typeof mostrarToast === 'function') {
-        mostrarToast(`Tarjeta ${tipoTarjetaActual} a ${equipo}`, 'info');
+    const ok = await guardarEstadoPartido();
+    if (!ok) {
+        obtenerPartidoActivo()?.incidencias.pop();
+        renderizarIncidencias(obtenerPartidoActivo());
+        return;
     }
+    modalTarjeta.style.display = 'none';
+    mostrarToast(`Tarjeta ${tipoTarjetaActual} registrada`, 'exito');
+});
+
+document.getElementById('btnCancelarTarjeta')?.addEventListener('click', () => modalTarjeta.style.display = 'none');
+
+// ==========================================
+// 3. CAMBIOS
+// ==========================================
+const modalCambio = document.getElementById('modalCambio');
+const selectEquipoCambio = document.getElementById('selectEquipoCambio');
+const selectJugadorSale = document.getElementById('selectJugadorSale');
+const selectJugadorEntra = document.getElementById('selectJugadorEntra');
+
+function cargarJugadoresCambio() {
+    const jugadores = obtenerJugadores(selectEquipoCambio.value);
+    llenarSelect(selectJugadorSale, jugadores, 'Selecciona quién sale');
+    llenarSelect(selectJugadorEntra, jugadores, 'Selecciona quién entra');
 }
 
-btnTarjetaLocal?.addEventListener('click', () => {
-    if (!chequearPartidoActivo()) return;
-    registrarTarjeta(document.getElementById('marcadorLocalNombre').textContent);
-});
+function evitarRepetidosCambio() {
+    const sale = selectJugadorSale.value;
+    const entra = selectJugadorEntra.value;
+    Array.from(selectJugadorSale.options).forEach(function(op) {
+        op.disabled = op.value !== '' && op.value === entra;
+    });
+    Array.from(selectJugadorEntra.options).forEach(function(op) {
+        op.disabled = op.value !== '' && op.value === sale;
+    });
+}
 
-btnTarjetaVisita?.addEventListener('click', () => {
-    if (!chequearPartidoActivo()) return;
-    registrarTarjeta(document.getElementById('marcadorVisitaNombre').textContent);
-});
-
-document.getElementById('btnCancelarTarjeta')?.addEventListener('click', () => {
-    modalTarjeta.style.display = 'none';
-});
-
-/* ============================================================
-   8. CAMBIOS
-   ============================================================ */
-
-const modalCambio = document.getElementById('modalCambio');
-const inputJugadorSale = document.getElementById('inputJugadorSale');
-const inputJugadorEntra = document.getElementById('inputJugadorEntra');
-const btnCambioLocal = document.getElementById('btnCambioLocal');
-const btnCambioVisita = document.getElementById('btnCambioVisita');
+selectEquipoCambio?.addEventListener('change', cargarJugadoresCambio);
+selectJugadorSale?.addEventListener('change', evitarRepetidosCambio);
+selectJugadorEntra?.addEventListener('change', evitarRepetidosCambio);
 
 document.getElementById('btnCambio')?.addEventListener('click', () => {
-    if (!chequearPartidoActivo()) return;
-
-    const local = document.getElementById('marcadorLocalNombre')?.textContent || 'Local';
-    const visitante = document.getElementById('marcadorVisitaNombre')?.textContent || 'Visita';
-
-    if (btnCambioLocal) btnCambioLocal.textContent = local;
-    if (btnCambioVisita) btnCambioVisita.textContent = visitante;
-
-    if (inputJugadorSale) inputJugadorSale.value = '';
-    if (inputJugadorEntra) inputJugadorEntra.value = '';
-
-    modalCambio.style.display = 'flex';
-    setTimeout(() => inputJugadorSale?.focus(), 50);
-});
-
-function registrarCambio(equipo) {
-    const sale = inputJugadorSale?.value.trim() || 'Jugador';
-    const entra = inputJugadorEntra?.value.trim() || 'Jugador';
-
-    registrarIncidencia(`🔄 Cambio en ${equipo}: sale ${sale} → entra ${entra}`);
-    modalCambio.style.display = 'none';
-
-    if (typeof mostrarToast === 'function') {
-        mostrarToast(`Cambio registrado en ${equipo}`, 'info');
-    }
-}
-
-btnCambioLocal?.addEventListener('click', () => {
-    if (!chequearPartidoActivo()) return;
-    registrarCambio(document.getElementById('marcadorLocalNombre').textContent);
-});
-
-btnCambioVisita?.addEventListener('click', () => {
-    if (!chequearPartidoActivo()) return;
-    registrarCambio(document.getElementById('marcadorVisitaNombre').textContent);
-});
-
-document.getElementById('btnCancelarCambio')?.addEventListener('click', () => {
-    modalCambio.style.display = 'none';
-});
-
-/* ============================================================
-   9. FINALIZAR PARTIDO
-   ============================================================ */
-
-document.getElementById('btnFinalizarPartido')?.addEventListener('click', () => {
-    if (!chequearPartidoActivo()) return;
-
-    if (!confirm('¿Estás seguro de finalizar el partido?')) return;
-
     const partido = obtenerPartidoActivo();
-    if (!partido) return;
-
-    // Detener cronómetro
-    clearInterval(intervaloCronometro);
-
-    const displayTiempo = document.getElementById('cronometroPartido');
-    if (displayTiempo) displayTiempo.textContent = '00:00';
-
-    // Marcar como finalizado
-    partido.estado = 'Finalizado';
-
-    // Recolectar incidencias del DOM
-    const items = document.querySelectorAll('#ListaEventos li');
-    partido.incidencias = [];
-    items.forEach(item => {
-        if (!item.classList.contains('Evento-vacio')) {
-            partido.incidencias.push(item.textContent);
-        }
-    });
-
-    // Limpiar tablero
-    ['golesLocal', 'golesVisita'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = '0';
-    });
-
-    const nombreLocal = document.getElementById('marcadorLocalNombre');
-    const nombreVisita = document.getElementById('marcadorVisitaNombre');
-    if (nombreLocal) nombreLocal.textContent = 'Equipo Local';
-    if (nombreVisita) nombreVisita.textContent = 'Equipo Visitante';
-
-    const mini = document.getElementById('infoPartidoMini');
-    if (mini) mini.textContent = 'Local • Estadio • Visita';
-
-    const listaEventos = document.getElementById('ListaEventos');
-    if (listaEventos) {
-        listaEventos.innerHTML = '<li class="Evento-vacio">No hay incidencias registradas</li>';
-    }
-
-    if (typeof mostrarToast === 'function') {
-        mostrarToast('Partido finalizado correctamente', 'exito');
-    }
-
-    // ✅ FIX de scope: usar setPartidoEnVivo en vez de asignación directa
-    if (typeof setPartidoEnVivo === 'function') {
-        setPartidoEnVivo(null);
-    }
-
-    // Re-renderizar si las funciones existen
-    if (typeof renderizarVistaPartidos === 'function') renderizarVistaPartidos();
-    if (typeof renderizarActas === 'function') renderizarActas();
-
-    // Ir a Actas tras un pequeño delay para que se vea el toast
-    setTimeout(() => {
-        if (typeof mostrarVista === 'function') mostrarVista('VistaActas');
-    }, 800);
+    if (!partido) { mostrarToast('No hay partido activo.', 'peligro'); return; }
+    llenarSelectEquipos(selectEquipoCambio, partido);
+    cargarJugadoresCambio();
+    modalCambio.style.display = 'flex';
 });
+
+document.getElementById('btnConfirmarCambio')?.addEventListener('click', async function() {
+    const equipo = selectEquipoCambio.value;
+    const sale = selectJugadorSale.value;
+    const entra = selectJugadorEntra.value;
+    if (obtenerJugadores(equipo).length > 0 && (!sale || !entra)) {
+        mostrarToast('Selecciona el jugador que sale y el que entra.', 'peligro');
+        return;
+    }
+
+    registrarIncidencia(`🔄 Cambio en ${equipo}: Sale ${sale || 'Jugador'} -> entra ${entra || 'Jugador'}`);
+    const ok = await guardarEstadoPartido();
+    if (!ok) {
+        obtenerPartidoActivo()?.incidencias.pop();
+        renderizarIncidencias(obtenerPartidoActivo());
+        return;
+    }
+    modalCambio.style.display = 'none';
+    mostrarToast('Cambio registrado', 'exito');
+});
+
+document.getElementById('btnCancelarCambio')?.addEventListener('click', () => modalCambio.style.display = 'none');
+
+// ==========================================
+// 4. FINALIZAR PARTIDO
+// ==========================================
+const btnFinalizar = document.getElementById('btnFinalizarPartido');
+if (btnFinalizar) {
+    btnFinalizar.addEventListener('click', async function () {
+        if (!hayPartidoActivo()) { mostrarToast('No hay partido activo.', 'peligro'); return; }
+        if (!confirm('¿Estás seguro de finalizar el partido?')) return;
+
+        const partido = obtenerPartidoActivo();
+        partido.estado = 'Finalizado';
+
+        const ok = await guardarEstadoPartido(partido);
+        if (!ok) { partido.estado = 'En Vivo'; return; }
+
+        if (intervaloCronometro) { clearInterval(intervaloCronometro); intervaloCronometro = null; }
+
+        document.getElementById('golesLocal').textContent = '0';
+        document.getElementById('golesVisita').textContent = '0';
+        document.getElementById('marcadorLocalNombre').textContent = 'Local';
+        document.getElementById('marcadorVisitaNombre').textContent = 'Visita';
+        document.getElementById('infoPartidoMini').textContent = 'Local • Estadio • Visita';
+        renderizarIncidencias({ incidencias: [] });
+
+        mostrarToast('Partido finalizado y guardado en actas.', 'exito');
+        partidoEnVivo = null;
+        
+        setTimeout(() => {
+            renderizarActas();
+            mostrarVista('VistaActas');
+        }, 800);
+    });
+}

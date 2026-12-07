@@ -1,12 +1,10 @@
-
-
 /* ---------- VARIABLES GLOBALES ---------- */
 :root {
     --font-ui: 'Inter', -apple-system, sans-serif;
     --font-display: 'Barlow Condensed', sans-serif;
     --font-mono: 'Share Tech Mono', monospace;
 
-    /* 🔥 PALETA ROJA (Sobria) */
+    /* PALETA ROJA (Sobria) */
     --primary-dark: #570F2E; 
     --primary-light: #8A1A4A; 
     --accent-red: #C21E56; 
@@ -71,6 +69,7 @@ body {
     min-height: 100vh;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    position: relative;
 }
 
 body::before {
@@ -78,9 +77,13 @@ body::before {
     position: fixed;
     inset: 0;
     background: var(--overlay-bg);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
-    z-index: -1;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.navbar, .container, #toast-container {
+    position: relative;
+    z-index: 1;
 }
 
 h1, h2, h3, .logo h1 {
@@ -122,11 +125,11 @@ h1, h2, h3, .logo h1 {
     border-radius: 9999px; font-size: 0.85rem; font-weight: 700; box-shadow: var(--shadow-soft);
 }
 
-#cambiarRol, #btnRegistro, #btnLogin {
+#cerrarSesion, #btnRegistro, #btnLogin {
     background: transparent; color: var(--text-main); border: 1px solid var(--border-color);
     padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: var(--transition);
 }
-#cambiarRol:hover, #btnRegistro:hover, #btnLogin:hover {
+#cerrarSesion:hover, #btnRegistro:hover, #btnLogin:hover {
     background-color: var(--border-color); color: var(--text-main); transform: translateY(-2px);
 }
 
@@ -416,7 +419,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 
 /* ---------- NOTIFICACIONES (TOASTS) ---------- */
 #toast-container {
-    position: fixed; top: 20px; right: 20px; z-index: 9999;
+    position: fixed; top: 20px; left: 20px; z-index: 9999;
     display: flex; flex-direction: column; gap: 10px; pointer-events: none;
 }
 
@@ -435,8 +438,170 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     .Local, .golesLocal { text-align: center; }
     .Visitante, .golesVisita { text-align: center; }
     
-    #toast-container { top: 10px; right: 10px; left: 10px; }
+    #toast-container { top: 10px; left: 10px; right: auto; }
 }
 
 /* Ocultar parpadeo de Alpine.js */
 [x-cloak] { display: none !important; }
+
+/* ============================================================
+   ARREGLOS PARA LA ZONA DE PELIGRO (ELIMINAR CUENTA)
+   ============================================================ */
+
+/* Borde rojo para la tarjeta de eliminar cuenta */
+.zona-peligro {
+    border: 1px solid rgba(220, 38, 38, 0.4);
+    box-shadow: 0 8px 32px rgba(220, 38, 38, 0.15);
+    margin-top: 30px;
+}
+
+.zona-peligro h3 {
+    color: #ff4444;
+}
+
+.aviso-peligro {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+/* Estilo para el input de la contraseña */
+.config-opcion input[type="password"] {
+    background-color: var(--input-bg);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: var(--font-ui);
+    width: 55%;
+    transition: var(--transition);
+}
+
+.config-opcion input[type="password"]:focus {
+    outline: none;
+    border-color: #ef4444; /* Borde rojo al enfocar */
+    background-color: var(--surface-solid);
+}
+
+/* Estilo para el botón de eliminar */
+.btn-eliminar-cuenta {
+    background-color: rgba(220, 38, 38, 0.15);
+    color: #ff4444;
+    border: 1px solid rgba(220, 38, 38, 0.4);
+    padding: 14px;
+    width: 100%;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: var(--transition);
+}
+
+.btn-eliminar-cuenta:hover {
+    background-color: #ef4444;
+    color: white;
+    border-color: #ef4444;
+    transform: translateY(-2px);
+}
+
+/* ============================================================
+   ESTILOS PARA EL CUERPO ARBITRAL (Vista Admin)
+   ============================================================ */
+
+#listaArbitros {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    max-width: 650px;
+    margin: 20px auto 0 auto;
+}
+
+.fila-arbitro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 20px;
+    background: var(--surface-glass);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: var(--shadow-soft);
+    flex-wrap: wrap;
+    gap: 15px;
+    transition: var(--transition);
+}
+
+.fila-arbitro:hover {
+    border-color: var(--accent-red);
+    transform: translateY(-2px);
+}
+
+.nombre-arbitro {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-main);
+    flex: 1;
+    min-width: 120px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn-arbitro-datos,
+.btn-arbitro-cuenta {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    border: 1px solid transparent;
+}
+
+.btn-arbitro-datos {
+    background-color: transparent;
+    color: var(--text-main);
+    border-color: var(--accent-red);
+}
+
+.btn-arbitro-datos:hover {
+    background-color: var(--accent-red);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.btn-arbitro-cuenta {
+    background-color: rgba(220, 38, 38, 0.15);
+    color: #ff4444;
+    border-color: rgba(220, 38, 38, 0.4);
+}
+
+.btn-arbitro-cuenta:hover {
+    background-color: #ef4444;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 600px) {
+    .fila-arbitro {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+}
+
+/* Arreglo para el autocompletado en modo oscuro */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active{
+    -webkit-box-shadow: 0 0 0 30px var(--surface-solid) inset !important;
+    -webkit-text-fill-color: var(--text-main) !important;
+    transition: background-color 5000s ease-in-out 0s;
+}

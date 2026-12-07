@@ -1,282 +1,228 @@
-/* ============================================================
-   PARTIDOS — partidos.js
-   ============================================================ */
-
 let historialPartidos = [];
 let partidoEnVivo = null;
 
-/* ---------- Getters/setters de partidoEnVivo ---------- */
-function getPartidoEnVivo() { return partidoEnVivo; }
-function setPartidoEnVivo(id) { partidoEnVivo = id; }
-
-/* ---------- Helpers de estado ---------- */
 function obtenerPartidoActivo() {
-    return historialPartidos.find(p => p.id === partidoEnVivo && p.estado === 'En Vivo') || null;
+    if (partidoEnVivo) {
+        const porId = historialPartidos.find(p => p._id === partidoEnVivo && p.estado === 'En Vivo');
+        if (porId) return porId;
+    }
+    return historialPartidos.find(p => p.estado === 'En Vivo') || null;
 }
 
-function hayPartidoActivo() {
-    return obtenerPartidoActivo() !== null;
+function hayPartidoActivo() { return obtenerPartidoActivo() !== null; }
+function limpiarEstadoPartidos() { historialPartidos = []; partidoEnVivo = null; }
+
+function formatearFecha(fechaISO) {
+    if (!fechaISO) return '';
+    const d = new Date(fechaISO);
+    if (isNaN(d.getTime())) return String(fechaISO);
+    return d.toLocaleString([], { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
-/* ---------- Abrir calendario nativo al hacer clic ---------- */
+async function cargarPartidos() {
+    try {
+        const response = await fetchConToken('/api/partidos');
+        if (!response) return;
+        if (!response.ok) throw new Error('No se pudieron cargar los partidos.');
+        historialPartidos = await response.json();
+        const enVivo = historialPartidos.find(p => p.estado === 'En Vivo');
+        partidoEnVivo = enVivo ? enVivo._id : null;
+    } catch (error) {
+        console.error('Error al cargar los partidos:', error);
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function () {
-    const inputFecha = document.getElementById('inputFecha');
-    if (inputFecha) {
-        inputFecha.addEventListener('click', function() {
-            try {
-                if (typeof this.showPicker === 'function') {
-                    this.showPicker(); // Abre el calendario nativo al instante
-                }
-            } catch (e) {
-                // Si el navegador lo bloquea, el usuario puede darle al icono normal
-            }
-        });
+    const fechaInput = document.getElementById('inputFecha');
+    if (fechaInput) {
+        const hoy = new Date();
+        const year = hoy.getFullYear();
+        const month = String(hoy.getMonth() + 1).padStart(2, '0');
+        const day = String(hoy.getDate()).padStart(2, '0');
+        const hours = String(hoy.getHours()).padStart(2, '0');
+        const minutes = String(hoy.getMinutes()).padStart(2, '0');
+        fechaInput.min = `${year}-${month}-${day}T${hours}:${minutes}`;
     }
 });
 
-/* ---------- Navegación ---------- */
-document.getElementById('btnHubCrearPartido')?.addEventListener('click', () => {
-    if (typeof mostrarVista === 'function') mostrarVista('VistaNuevoPartido');
-});
+document.getElementById('btnHubCrearPartido')?.addEventListener('click', () => mostrarVista('VistaNuevoPartido'));
 
-document.getElementById('btnHubPartidos')?.addEventListener('click', () => {
+document.getElementById('btnHubPartidos')?.addEventListener('click', async () => {
+    await cargarPartidos();
     renderizarVistaPartidos();
-    if (typeof mostrarVista === 'function') mostrarVista('VistaPartidos');
+    mostrarVista('VistaPartidos');
 });
 
-document.getElementById('btnAdminPartidos')?.addEventListener('click', () => {
+document.getElementById('btnAdminPartidos')?.addEventListener('click', async () => {
+    await cargarPartidos();
     renderizarVistaPartidos();
-    if (typeof mostrarVista === 'function') mostrarVista('VistaPartidos');
+    mostrarVista('VistaPartidos');
 });
 
-/* ---------- Reset del torneo ---------- */
-document.getElementById('btnAdminReset')?.addEventListener('click', () => {
-    const confirmar = confirm('¿Estás seguro de que deseas reiniciar todo el torneo?\n\nSe borrarán todos los partidos.');
-    if (!confirmar) return;
-
-    historialPartidos = [];
-    partidoEnVivo = null;
-
-    if (typeof intervaloCronometro !== 'undefined' && intervaloCronometro) {
-        clearInterval(intervaloCronometro);
+document.getElementById('btnAdminReset')?.addEventListener('click', async () => {
+    if (!confirm('¿Estás seguro de reiniciar la aplicación? Esto eliminará TODOS los partidos de TODOS los árbitros.')) return;
+    const response = await fetchConToken('/api/partidos', { method: 'DELETE' });
+    if (!response) return;
+    if (!response.ok) {
+        const err = await response.json();
+        mostrarToast(err.mensaje || 'No se pudo reiniciar el torneo.', 'peligro');
+        return;
     }
-
+    limpiarEstadoPartidos();
     renderizarVistaPartidos();
-
-    if (typeof mostrarToast === 'function') {
-        mostrarToast('Torneo reiniciado. Todos los partidos fueron eliminados.', 'exito');
-    }
+    mostrarToast('Torneo reiniciado. Todos los partidos fueron eliminados.', 'exito');
 });
 
-/* ---------- Formulario: crear partido ---------- */
 const formNuevoPartido = document.getElementById('formNuevoPartido');
-
 if (formNuevoPartido) {
-    const btnSubmit = formNuevoPartido.querySelector('button[type="submit"]');
-
-    function setCargando(cargando) {
-        if (!btnSubmit) return;
-        btnSubmit.disabled = cargando;
-        btnSubmit.textContent = cargando ? 'Creando…' : 'Crear Partido';
-        btnSubmit.style.opacity = cargando ? '0.7' : '1';
-        btnSubmit.style.cursor = cargando ? 'wait' : 'pointer';
-    }
-
-    formNuevoPartido.addEventListener('submit', function (e) {
+    formNuevoPartido.addEventListener('submit', async function (e) {
         e.preventDefault();
-        setCargando(true);
+        const local = document.getElementById('selectLocal').value;
+        const visitante = document.getElementById('selectVisitante').value;
+        if (local === visitante) { mostrarToast('El equipo local y visitante no pueden ser el mismo.', 'peligro'); return; }
 
-        try {
-            const local = document.getElementById('selectLocal').value.trim();
-            const visitante = document.getElementById('selectVisitante').value.trim();
+        const estadio = document.getElementById('inputLugar').value || 'Estadio';
+        const fechaValor = document.getElementById('inputFecha').value;
+        const hoy = new Date(); hoy.setSeconds(0, 0);
+        const fechaPartido = fechaValor ? new Date(fechaValor) : hoy;
 
-            if (!local || !visitante) {
-                mostrarToast('Selecciona ambos equipos.', 'peligro');
-                return;
-            }
+        if (isNaN(fechaPartido.getTime())) { mostrarToast('Fecha inválida.', 'peligro'); return; }
+        const esProgramado = fechaPartido > hoy;
+        const estadoInicial = esProgramado ? 'Programado' : 'En Vivo';
 
-            if (local === visitante) {
-                mostrarToast('No se puede crear el partido con el mismo equipo.', 'peligro');
-                return;
-            }
+        if (!esProgramado && hayPartidoActivo()) { mostrarToast('Ya hay un partido en vivo.', 'peligro'); return; }
 
-            const estadio = document.getElementById('inputLugar').value.trim() || 'Estadio';
-            const fechaRaw = document.getElementById('inputFecha').value;
+        const response = await fetchConToken('/api/partidos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ local, visitante, estadio, fecha: fechaPartido.toISOString(), estado: estadoInicial })
+        });
+        if (!response) return;
+        const nuevoPartido = await response.json();
+        if (!response.ok) { mostrarToast(nuevoPartido.mensaje || 'No se pudo crear.', 'peligro'); return; }
 
-            const ahora = new Date();
-            ahora.setSeconds(0, 0);
+        historialPartidos.push(nuevoPartido);
 
-            const fechaPartido = fechaRaw ? new Date(fechaRaw) : ahora;
-            const esProgramado = fechaPartido > ahora;
-            const estadoInicial = esProgramado ? 'Programado' : 'En Vivo';
-
-            if (hayPartidoActivo() && !esProgramado) {
-                mostrarToast('Ya hay un partido en vivo. Finalízalo antes de iniciar otro.', 'peligro');
-                return;
-            }
-
-            const fechaFormateada = fechaPartido.toLocaleString('es-CL', {
-                day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
-            });
-
-            const nuevoPartido = {
-                id: Date.now(), local, visitante, estadio, fecha: fechaFormateada,
-                estado: estadoInicial, golesLocal: 0, golesVisita: 0, incidencias: []
-            };
-
-            historialPartidos.push(nuevoPartido);
-            formNuevoPartido.reset();
-
-            if (esProgramado) {
-                mostrarToast(`Partido programado para el ${fechaFormateada}`, 'exito');
-                renderizarVistaPartidos();
-                if (typeof mostrarVista === 'function') mostrarVista('VistaPartidos');
-                return;
-            }
-
-            const miniLinea = document.getElementById('infoPartidoMini');
-            if (miniLinea) miniLinea.textContent = `${local} • ${estadio} • ${visitante}`;
-
-            document.getElementById('marcadorLocalNombre').textContent = local;
-            document.getElementById('marcadorVisitaNombre').textContent = visitante;
-            document.getElementById('golesLocal').textContent = '0';
-            document.getElementById('golesVisita').textContent = '0';
-
-            partidoEnVivo = nuevoPartido.id;
-
-            if (typeof iniciarCronometro === 'function') iniciarCronometro();
-
-            mostrarToast(`Partido en vivo: ${local} vs ${visitante}`, 'exito');
-            renderizarVistaPartidos();
-            if (typeof mostrarVista === 'function') mostrarVista('VistaEnVivo');
-
-        } catch (error) {
-            console.error('Error al crear partido:', error);
-            mostrarToast('No se pudo crear el partido.', 'peligro');
-        } finally {
-            setCargando(false);
+        if (esProgramado) {
+            mostrarToast(`Partido programado para el ${formatearFecha(nuevoPartido.fecha)}`, 'exito');
+            formNuevoPartido.reset(); renderizarVistaPartidos(); mostrarVista('VistaPartidos'); return;
         }
+
+        document.getElementById('infoPartidoMini').innerText = `${local} • ${estadio} • ${visitante}`;
+        document.getElementById('marcadorLocalNombre').innerText = local;
+        document.getElementById('marcadorVisitaNombre').innerText = visitante;
+        document.getElementById('golesLocal').innerText = '0';
+        document.getElementById('golesVisita').innerText = '0';
+
+        partidoEnVivo = nuevoPartido._id;
+        iniciarCronometro();
+        mostrarToast(`Partido en vivo iniciado`, 'exito');
+        formNuevoPartido.reset();
+        mostrarVista('VistaEnVivo');
     });
 }
 
-/* ---------- Renderizar lista de partidos ---------- */
+function esAdmin() { return (document.getElementById('userBadge')?.innerText || '').startsWith('Admin:'); }
+
+function agruparPorArbitro(lista) {
+    const grupos = new Map();
+    lista.forEach(p => {
+        const nombre = p.arbitro || 'Sin árbitro';
+        if (!grupos.has(nombre)) grupos.set(nombre, []);
+        grupos.get(nombre).push(p);
+    });
+    return Array.from(grupos.entries()).sort((a, b) => a[0].localeCompare(b[0], 'es'));
+}
+
+function nombresAcordeonesAbiertos(contenedor) {
+    return new Set(Array.from(contenedor.querySelectorAll('details[open] .nombre-club')).map(s => s.textContent));
+}
+
+function crearAcordeonArbitro(nombre, textoBadge, abierto) {
+    const acordeon = document.createElement('details'); acordeon.className = 'equipo-acordeon'; acordeon.open = abierto;
+    const resumen = document.createElement('summary'); resumen.className = 'equipo-summary';
+    const spanNombre = document.createElement('span'); spanNombre.className = 'nombre-club'; spanNombre.textContent = nombre;
+    const spanBadge = document.createElement('span'); spanBadge.className = 'badge-total'; spanBadge.textContent = textoBadge;
+    resumen.append(spanNombre, spanBadge);
+    const cuerpo = document.createElement('div'); cuerpo.className = 'tabla-contenedor acordeon-lista';
+    acordeon.append(resumen, cuerpo);
+    return { acordeon, cuerpo };
+}
+
+function crearTarjetaPartido(p) {
+    const item = document.createElement('li'); item.className = 'tarjeta-partido';
+    const divInfo = document.createElement('div'); divInfo.className = 'InfoPartido';
+    divInfo.innerHTML = `<span class="estadio">${p.estadio}</span><span class="fecha">${formatearFecha(p.fecha)}</span>`;
+    const divLocal = document.createElement('div'); divLocal.className = 'Local'; divLocal.textContent = p.local;
+    const divEstado = document.createElement('div'); divEstado.className = 'estado';
+    divEstado.innerHTML = `<strong>VS</strong><small>${p.estado}</small>`;
+    const divVisita = document.createElement('div'); divVisita.className = 'Visitante'; divVisita.textContent = p.visitante;
+    const divGolesLocal = document.createElement('div'); divGolesLocal.className = 'golesLocal'; divGolesLocal.textContent = p.golesLocal;
+    const divGolesVisita = document.createElement('div'); divGolesVisita.className = 'golesVisita'; divGolesVisita.textContent = p.golesVisita;
+
+    item.append(divInfo, divLocal, divEstado, divVisita, divGolesLocal, divGolesVisita);
+
+    if (esAdmin() && p.estado !== 'Finalizado' && p.estado !== 'Suspendido') {
+        const btnSuspender = document.createElement('button'); btnSuspender.className = 'btn-suspender'; btnSuspender.textContent = 'Suspender Partido';
+        btnSuspender.onclick = async () => {
+            if (!confirm(`¿Suspender el partido entre ${p.local} y ${p.visitante}?`)) return;
+            const response = await fetchConToken(`/api/partidos/${p._id}/suspender`, { method: 'PUT' });
+            if (!response || !response.ok) { mostrarToast('No se pudo suspender.', 'peligro'); return; }
+            p.estado = 'Suspendido'; if (partidoEnVivo === p._id) partidoEnVivo = null;
+            renderizarVistaPartidos();
+            mostrarToast('Partido suspendido', 'info');
+        };
+        item.appendChild(btnSuspender);
+    }
+
+    if (p.estado === 'Programado' && !esAdmin()) {
+        const btnIniciar = document.createElement('button'); btnIniciar.className = 'btn-iniciar-partido'; btnIniciar.textContent = 'Iniciar Partido';
+        btnIniciar.onclick = async () => {
+            if (hayPartidoActivo()) { mostrarToast('Ya hay un partido en vivo.', 'peligro'); return; }
+            const response = await fetchConToken(`/api/partidos/${p._id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ estado: 'En Vivo' }) });
+            if (!response || !response.ok) { mostrarToast('No se pudo iniciar.', 'peligro'); return; }
+            p.estado = 'En Vivo'; partidoEnVivo = p._id;
+
+            document.getElementById('infoPartidoMini').innerText = `${p.local} • ${p.estadio} • ${p.visitante}`;
+            document.getElementById('marcadorLocalNombre').innerText = p.local;
+            document.getElementById('marcadorVisitaNombre').innerText = p.visitante;
+            document.getElementById('golesLocal').innerText = p.golesLocal;
+            document.getElementById('golesVisita').innerText = p.golesVisita;
+            renderizarIncidencias(p); iniciarCronometro();
+            mostrarToast(`Comenzó ${p.local} vs ${p.visitante}`, 'exito');
+            mostrarVista('VistaEnVivo');
+        };
+        item.appendChild(btnIniciar);
+    }
+    return item;
+}
+
 function renderizarVistaPartidos() {
     const lista = document.getElementById('listaPartidos');
-    if (!lista) return;
+    const grupos = document.getElementById('gruposPartidos');
+    if (!lista || !grupos) return;
 
-    lista.innerHTML = '';
+    const admin = esAdmin();
+    const abiertos = nombresAcordeonesAbiertos(grupos);
+    lista.innerHTML = ''; grupos.innerHTML = '';
 
     if (historialPartidos.length === 0) {
-        const vacio = document.createElement('li');
-        vacio.className = 'partido-vacio';
-        vacio.style.textAlign = 'center';
-        vacio.style.opacity = '0.7';
-        vacio.style.fontStyle = 'italic';
-        vacio.style.padding = '20px';
-        vacio.style.listStyle = 'none';
-        vacio.textContent = 'No hay partidos registrados. Crea uno desde "Crear Partidos".';
-        lista.appendChild(vacio);
+        const vacio = document.createElement('li'); vacio.className = 'partido-vacio'; vacio.textContent = 'No hay partidos registrados.';
+        lista.appendChild(vacio); lista.style.display = ''; grupos.style.display = 'none'; return;
+    }
+
+    lista.style.display = admin ? 'none' : '';
+    grupos.style.display = admin ? '' : 'none';
+
+    if (!admin) {
+        historialPartidos.forEach(p => lista.appendChild(crearTarjetaPartido(p)));
         return;
     }
 
-    const orden = { 'En Vivo': 0, 'Programado': 1, 'Finalizado': 2, 'Suspendido': 3 };
-    const partidosOrdenados = [...historialPartidos].sort((a, b) => {
-        const oa = orden[a.estado] ?? 99;
-        const ob = orden[b.estado] ?? 99;
-        if (oa !== ob) return oa - ob;
-        return b.id - a.id;
-    });
-
-    const sesion = typeof obtenerSesion === 'function' ? obtenerSesion() : null;
-    const esAdmin = sesion?.rol === 'Admin';
-
-    partidosOrdenados.forEach(p => {
-        const item = document.createElement('li');
-        item.className = 'tarjeta-partido';
-
-        const divInfo = document.createElement('div');
-        divInfo.className = 'InfoPartido';
-        divInfo.innerHTML = `<span class="estadio">${p.estadio}</span><span class="fecha">${p.fecha}</span>`;
-
-        const divLocal = document.createElement('div');
-        divLocal.className = 'Local';
-        divLocal.textContent = p.local;
-
-        const divEstado = document.createElement('div');
-        divEstado.className = 'estado';
-        divEstado.innerHTML = `<strong>VS</strong><small>${p.estado}</small>`;
-
-        const divVisita = document.createElement('div');
-        divVisita.className = 'Visitante';
-        divVisita.textContent = p.visitante;
-
-        const divGolesLocal = document.createElement('div');
-        divGolesLocal.className = 'golesLocal';
-        divGolesLocal.textContent = p.golesLocal;
-
-        const divGolesVisita = document.createElement('div');
-        divGolesVisita.className = 'golesVisita';
-        divGolesVisita.textContent = p.golesVisita;
-
-        item.appendChild(divInfo);
-        item.appendChild(divLocal);
-        item.appendChild(divEstado);
-        item.appendChild(divVisita);
-        item.appendChild(divGolesLocal);
-        item.appendChild(divGolesVisita);
-
-        if (esAdmin && p.estado !== 'Finalizado' && p.estado !== 'Suspendido') {
-            const btnSuspender = document.createElement('button');
-            btnSuspender.type = 'button';
-            btnSuspender.className = 'btn-suspender';
-            btnSuspender.textContent = 'Suspender Partido';
-            btnSuspender.addEventListener('click', () => {
-                if (!confirm(`¿Suspender el partido entre ${p.local} y ${p.visitante}?`)) return;
-                p.estado = 'Suspendido';
-                if (partidoEnVivo === p.id) {
-                    partidoEnVivo = null;
-                    if (typeof intervaloCronometro !== 'undefined' && intervaloCronometro) clearInterval(intervaloCronometro);
-                }
-                renderizarVistaPartidos();
-                if (typeof mostrarToast === 'function') mostrarToast(`Partido suspendido: ${p.local} vs ${p.visitante}`, 'info');
-            });
-            item.appendChild(btnSuspender);
-        }
-
-        if (p.estado === 'Programado') {
-            const btnIniciar = document.createElement('button');
-            btnIniciar.type = 'button';
-            btnIniciar.className = 'btn-iniciar-partido';
-            btnIniciar.textContent = 'Iniciar Partido';
-            btnIniciar.addEventListener('click', () => {
-                if (hayPartidoActivo()) {
-                    if (typeof mostrarToast === 'function') mostrarToast('Ya hay un partido en vivo. Finalízalo antes de iniciar otro.', 'peligro');
-                    return;
-                }
-                document.getElementById('marcadorLocalNombre').textContent = p.local;
-                document.getElementById('marcadorVisitaNombre').textContent = p.visitante;
-                document.getElementById('golesLocal').textContent = p.golesLocal ?? 0;
-                document.getElementById('golesVisita').textContent = p.golesVisita ?? 0;
-                const miniLinea = document.getElementById('infoPartidoMini');
-                if (miniLinea) miniLinea.textContent = `${p.local} • ${p.estadio} • ${p.visitante}`;
-                
-                p.estado = 'En Vivo';
-                partidoEnVivo = p.id;
-                if (typeof iniciarCronometro === 'function') iniciarCronometro();
-                if (typeof mostrarToast === 'function') mostrarToast(`Comenzó: ${p.local} vs ${p.visitante}`, 'exito');
-                renderizarVistaPartidos();
-                if (typeof mostrarVista === 'function') mostrarVista('VistaEnVivo');
-            });
-            item.appendChild(btnIniciar);
-        }
-
-        lista.appendChild(item);
+    agruparPorArbitro(historialPartidos).forEach(([nombre, delArbitro]) => {
+        const { acordeon, cuerpo } = crearAcordeonArbitro(nombre, `${delArbitro.length} partidos`, abiertos.has(nombre));
+        const ul = document.createElement('ul'); ul.className = 'lista-partidos';
+        delArbitro.forEach(p => ul.appendChild(crearTarjetaPartido(p)));
+        cuerpo.appendChild(ul); grupos.appendChild(acordeon);
     });
 }
-
-/* ---------- Exponer globales ---------- */
-window.obtenerPartidoActivo = obtenerPartidoActivo;
-window.hayPartidoActivo = hayPartidoActivo;
-window.renderizarVistaPartidos = renderizarVistaPartidos;
-window.getPartidoEnVivo = getPartidoEnVivo;
-window.setPartidoEnVivo = setPartidoEnVivo;
