@@ -67,7 +67,7 @@ function mostrarVista(idVista) {
     if (btnLoginNav) btnLoginNav.style.display = idVista === 'VistaInicioSesión' ? 'none' : 'inline-flex';
     if (btnRegistroNav) btnRegistroNav.style.display = idVista === 'VistaRegistro' ? 'none' : 'inline-flex';
 
-        // Limpiar formularios y errores al cambiar de vista
+    // Limpiar formularios y errores al cambiar de vista
     if (idVista === 'VistaInicioSesión') {
         document.getElementById('formLogin')?.reset();
         const errLogin = document.getElementById('errorLogin');
@@ -208,12 +208,14 @@ document.getElementById('btnEliminarCuenta')?.addEventListener('click', async fu
 
 document.addEventListener('DOMContentLoaded', function () {
     mostrarVista('VistaInicioSesión');
-    const nombreGuardado = localStorage.getItem('nombreArbitroGuardado');
-    if (nombreGuardado) {
-        const userBadge = document.getElementById('userBadge');
-        if (userBadge) userBadge.innerText = `Árbitro: ${nombreGuardado}`;
-        const saludo = document.getElementById('saludoUsuario');
-        if (saludo) saludo.innerText = `¡Hola, ${nombreGuardado}!`;
+    if (!sessionStorage.getItem('token')) {
+        const nombreGuardado = localStorage.getItem('nombreArbitroGuardado');
+        if (nombreGuardado) {
+            const userBadge = document.getElementById('userBadge');
+            if (userBadge) userBadge.innerText = `Árbitro: ${nombreGuardado}`;
+            const saludo = document.getElementById('saludoUsuario');
+            if (saludo) saludo.innerText = `¡Hola, ${nombreGuardado}!`;
+        }
     }
 });
 
