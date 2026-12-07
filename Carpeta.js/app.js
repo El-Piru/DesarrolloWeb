@@ -228,3 +228,11 @@ document.querySelectorAll('.btn-volver').forEach(function (boton) {
         mostrarVista(badge.startsWith('Admin:') ? 'VistaMenuAdmin' : 'VistaMenuArbitro');
     });
 });
+
+document.getElementById('btnLogin')?.addEventListener('click', function () {
+    mostrarVista('VistaInicioSesión');
+});
+
+document.getElementById('btnRegistro')?.addEventListener('click', function () {
+    mostrarVista('VistaRegistro');
+});
