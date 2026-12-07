@@ -207,16 +207,26 @@ document.getElementById('btnEliminarCuenta')?.addEventListener('click', async fu
 });
 
 document.addEventListener('DOMContentLoaded', function () {
-    mostrarVista('VistaInicioSesión');
-    if (!sessionStorage.getItem('token')) {
-        const nombreGuardado = localStorage.getItem('nombreArbitroGuardado');
-        if (nombreGuardado) {
-            const userBadge = document.getElementById('userBadge');
-            if (userBadge) userBadge.innerText = `Árbitro: ${nombreGuardado}`;
+    // Restaurar datos de sesión si existen
+    const usuarioGuardado = sessionStorage.getItem('usuario');
+    const rolGuardado = sessionStorage.getItem('rol');
+
+    if (usuarioGuardado) {
+        const badge = document.getElementById('userBadge');
+        if (badge) badge.innerText = `${rolGuardado}: ${usuarioGuardado}`;
+        
+        const saludo = document.getElementById('saludoUsuario');
+        if (saludo) saludo.innerText = `¡Hola, ${usuarioGuardado}!`;
+    } else {
+        // Si no hay sesión, mostrar el nombre guardado en configuración
+        const nombreConfig = localStorage.getItem('nombreArbitroGuardado');
+        if (nombreConfig) {
             const saludo = document.getElementById('saludoUsuario');
-            if (saludo) saludo.innerText = `¡Hola, ${nombreGuardado}!`;
+            if (saludo) saludo.innerText = `¡Hola, ${nombreConfig}!`;
         }
     }
+
+    mostrarVista('VistaInicioSesión');
 });
 
 document.getElementById('btnHubConfig')?.addEventListener('click', function () { mostrarVista('VistaConfig'); });

@@ -35,15 +35,17 @@ if (formLogin) {
                 return;
             }
 
-            // Guardar Token JWT
+            // Guardar Token y datos de sesión
             sessionStorage.setItem('token', resultado.token);
+            sessionStorage.setItem('usuario', resultado.usuario);
+            sessionStorage.setItem('rol', resultado.rol);
+            
+            // Actualizar interfaz
             document.getElementById('userBadge').innerText = `${resultado.rol}: ${resultado.usuario}`;
-
-            mostrarToast(`Bienvenido, ${resultado.usuario}`, 'exito');
-
-            // Actualizar el saludo del menú con el nombre real
             const saludo = document.getElementById('saludoUsuario');
             if (saludo) saludo.innerText = `¡Hola, ${resultado.usuario}!`;
+
+            mostrarToast(`Bienvenido, ${resultado.usuario}`, 'exito');
 
             // Cargar datos de Mongo
             await cargarPartidos();
