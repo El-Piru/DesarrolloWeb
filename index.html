@@ -206,7 +206,10 @@
             <div class="tablero-contenedor">
                 <div class="card-marcador">
                     <span id="periodoPartido" class="badge-tiempo">En Vivo</span>
-                    <h2 id="cronometroPartido">00:00</h2>
+                    <div style="display: flex; justify-content: center; align-items: center; gap: 10px;">
+                        <h2 id="cronometroPartido">00:00</h2>
+                        <span id="tiempoAgregadoDisplay" style="color: var(--accent-red); font-size: 1.5rem; font-weight: 800; font-family: var(--font-display);"></span>
+                    </div>
                     <p id="infoPartidoMini" class="info-partido-mini">Local • Estadio • Visita</p>
                 </div>
 
@@ -231,6 +234,9 @@
                 
                 <!-- BOTÓN DE ENTRETIEMPO -->
                 <button type="button" id="btnEntretiempo" class="btn-accion" style="grid-column: span 2;">Entretiempo</button>
+
+                <!-- BOTÓN DE TIEMPO AGREGADO -->
+                <button type="button" id="btnTiempoAgregado" class="btn-accion" style="grid-column: span 2; border-color: var(--text-muted);">Añadir Tiempo</button>
                 
                 <button type="button" id="btnFinalizarPartido" class="btn-FinalizarPartido">Finalizar Partido</button>
             </div>
@@ -266,8 +272,7 @@
                         <select id="selectJugadorTarjeta"></select>
                     </div>
                     <div class="modal-botones-equipos">
-                        <button type="button" id="btnConfirmarTarjeta" class="btn-modal-equipo">Registrar
-                            tarjeta</button>
+                        <button type="button" id="btnConfirmarTarjeta" class="btn-modal-equipo">Registrar tarjeta</button>
                     </div>
                     <button type="button" id="btnCancelarTarjeta" class="btn-modal-cancelar">Cancelar</button>
                 </div>
@@ -295,6 +300,21 @@
                         <button type="button" id="btnConfirmarCambio" class="btn-modal-equipo">Registrar cambio</button>
                     </div>
                     <button type="button" id="btnCancelarCambio" class="btn-modal-cancelar">Cancelar</button>
+                </div>
+            </div>
+
+            <!-- Modal Tiempo Agregado -->
+            <div id="modalTiempoAgregado" class="modal-overlay" role="dialog" aria-modal="true" style="display: none;">
+                <div class="modal-contenido">
+                    <h3>Tiempo Agregado</h3>
+                    <div class="form-group" style="text-align: left; margin-bottom: 24px;">
+                        <label for="inputMinutosAgregados">Minutos a añadir</label>
+                        <input type="number" id="inputMinutosAgregados" min="1" max="15" placeholder="Ej: 3" required style="width: 100%; text-align: center; font-size: 1.5rem;">
+                    </div>
+                    <div class="modal-botones-equipos">
+                        <button type="button" id="btnConfirmarTiempoAgregado" class="btn-modal-equipo">Agregar Tiempo</button>
+                    </div>
+                    <button type="button" id="btnCancelarTiempoAgregado" class="btn-modal-cancelar">Cancelar</button>
                 </div>
             </div>
         </section>

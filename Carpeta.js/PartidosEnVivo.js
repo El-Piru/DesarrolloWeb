@@ -14,11 +14,19 @@ document.getElementById('btnHubEnVivo')?.addEventListener('click', function () {
     if (partido.estado === 'Entretiempo') {
         document.getElementById('periodoPartido').textContent = 'Entretiempo';
         if(btnEntretiempo) btnEntretiempo.textContent = 'Iniciar 2do Tiempo';
-        clearInterval(intervaloCronometro); // Asegurar que está pausado
+        clearInterval(intervaloCronometro);
     } else {
         document.getElementById('periodoPartido').textContent = 'En Vivo';
         if(btnEntretiempo) btnEntretiempo.textContent = 'Entretiempo';
         iniciarCronometro();
+    }
+
+    // Restaurar tiempo agregado visual si lo había
+    const displayAgregado = document.getElementById('tiempoAgregadoDisplay');
+    if (partido.tiempoAgregado) {
+        displayAgregado.textContent = `+${partido.tiempoAgregado} min`;
+    } else {
+        displayAgregado.textContent = '';
     }
     
     mostrarVista('VistaEnVivo');
@@ -48,10 +56,22 @@ function reanudarCronometro() {
 
 async function guardarEstadoPartido(partido = obtenerPartidoActivo()) {
     if (!partido) return false;
+    
+    // Aseguramos enviar el tiempo agregado al backend
+    const bodyData = { 
+        golesLocal: partido.golesLocal, 
+        golesVisita: partido.golesVisita, 
+        incidencias: partido.incidencias, 
+        estado: partido.estado 
+    };
+    if (partido.tiempoAgregado !== undefined) {
+        bodyData.tiempoAgregado = partido.tiempoAgregado;
+    }
+
     const response = await fetchConToken(`/api/partidos/${partido._id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ golesLocal: partido.golesLocal, golesVisita: partido.golesVisita, incidencias: partido.incidencias, estado: partido.estado })
+        body: JSON.stringify(bodyData)
     });
     if (!response) return false;
     if (!response.ok) {
@@ -279,9 +299,8 @@ btnEntretiempo?.addEventListener('click', async function () {
     if (!partido) { mostrarToast('No hay partido activo.', 'peligro'); return; }
 
     if (partido.estado === 'En Vivo') {
-        // PASAR A ENTRETIEMPO
         partido.estado = 'Entretiempo';
-        clearInterval(intervaloCronometro); // Pausa el reloj
+        clearInterval(intervaloCronometro);
         
         document.getElementById('periodoPartido').textContent = 'Entretiempo';
         btnEntretiempo.textContent = 'Iniciar 2do Tiempo';
@@ -292,7 +311,6 @@ btnEntretiempo?.addEventListener('click', async function () {
         if (ok) {
             mostrarToast('Entretiempo iniciado', 'info');
         } else {
-            // Revertir si falla
             partido.estado = 'En Vivo';
             document.getElementById('periodoPartido').textContent = 'En Vivo';
             btnEntretiempo.textContent = 'Entretiempo';
@@ -300,7 +318,6 @@ btnEntretiempo?.addEventListener('click', async function () {
         }
     } 
     else if (partido.estado === 'Entretiempo') {
-        // INICIAR SEGUNDO TIEMPO
         partido.estado = 'En Vivo';
         
         document.getElementById('periodoPartido').textContent = 'En Vivo';
@@ -310,14 +327,62 @@ btnEntretiempo?.addEventListener('click', async function () {
         const ok = await guardarEstadoPartido(partido);
         
         if (ok) {
-            reanudarCronometro(); // Reanuda el reloj sin resetear el tiempo
+            reanudarCronometro();
             mostrarToast('Segundo tiempo iniciado', 'exito');
         } else {
-            // Revertir si falla
             partido.estado = 'Entretiempo';
             document.getElementById('periodoPartido').textContent = 'Entretiempo';
             btnEntretiempo.textContent = 'Iniciar 2do Tiempo';
         }
+    }
+});
+
+
+// ==========================================
+// LÓGICA DEL TIEMPO AGREGADO
+// ==========================================
+const modalTiempoAgregado = document.getElementById('modalTiempoAgregado');
+const inputMinutosAgregados = document.getElementById('inputMinutosAgregados');
+
+document.getElementById('btnTiempoAgregado')?.addEventListener('click', () => {
+    if (!hayPartidoActivo()) { mostrarToast('No hay partido activo.', 'peligro'); return; }
+    inputMinutosAgregados.value = '';
+    modalTiempoAgregado.style.display = 'flex';
+});
+
+document.getElementById('btnCancelarTiempoAgregado')?.addEventListener('click', () => {
+    modalTiempoAgregado.style.display = 'none';
+});
+
+document.getElementById('btnConfirmarTiempoAgregado')?.addEventListener('click', async function() {
+    const minutos = parseInt(inputMinutosAgregados.value, 10);
+    if (isNaN(minutos) || minutos <= 0 || minutos > 15) {
+        mostrarToast('Ingresa un número válido de minutos (1 al 15).', 'peligro');
+        return;
+    }
+
+    const partido = obtenerPartidoActivo();
+    if (!partido) return;
+
+    // Guardamos en el objeto
+    partido.tiempoAgregado = minutos;
+
+    // Actualizamos el reloj sumando los segundos (esto hará que salte en pantalla)
+    segundosTranscurridos += (minutos * 60);
+    actualizarCronometroDisplay();
+
+    // Mostramos el indicador "+X min"
+    document.getElementById('tiempoAgregadoDisplay').textContent = `+${minutos} min`;
+
+    // Registramos la incidencia
+    registrarIncidencia(`⏱️ Tiempo agregado: +${minutos} min`);
+
+    const ok = await guardarEstadoPartido(partido);
+    if (ok) {
+        mostrarToast(`Se agregaron ${minutos} minutos`, 'exito');
+        modalTiempoAgregado.style.display = 'none';
+    } else {
+        mostrarToast('No se pudo guardar el tiempo agregado.', 'peligro');
     }
 });
 
@@ -344,6 +409,7 @@ if (btnFinalizar) {
         document.getElementById('marcadorLocalNombre').textContent = 'Local';
         document.getElementById('marcadorVisitaNombre').textContent = 'Visita';
         document.getElementById('infoPartidoMini').textContent = 'Local • Estadio • Visita';
+        document.getElementById('tiempoAgregadoDisplay').textContent = '';
         
         document.getElementById('periodoPartido').textContent = 'En Vivo';
         const btnEntretiempo = document.getElementById('btnEntretiempo');
