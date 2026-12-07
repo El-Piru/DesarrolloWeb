@@ -352,6 +352,7 @@ app.post("/api/equipos", autenticar, async (req, res) => {
   try {
     const nombre = String(req.body?.nombre || "").trim();
     const jugadores = req.body?.jugadores;
+    const usuarioId = new ObjectId(req.auth.id);
 
     if (!textoValido(nombre, 60)) {
       return res.status(400).json({ mensaje: "El nombre debe tener entre 1 y 60 caracteres." });
@@ -365,8 +366,13 @@ app.post("/api/equipos", autenticar, async (req, res) => {
       }
     }
 
+    const existe = await equipos.findOne({ usuarioId, nombre });
+    if (existe) {
+      return res.status(409).json({ mensaje: "Ya tienes un equipo registrado con ese nombre." });
+    }
+
     const documento = {
-      usuarioId: new ObjectId(req.auth.id),
+      usuarioId,
       nombre,
       jugadores: jugadores.map((j) => j.trim()),
       creadoEn: new Date()
