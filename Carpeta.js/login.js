@@ -41,6 +41,10 @@ if (formLogin) {
 
             mostrarToast(`Bienvenido, ${resultado.usuario}`, 'exito');
 
+            // Actualizar el saludo del menú con el nombre real
+            const saludo = document.getElementById('saludoUsuario');
+            if (saludo) saludo.innerText = `¡Hola, ${resultado.usuario}!`;
+
             // Cargar datos de Mongo
             await cargarPartidos();
             if (window.Alpine && Alpine.store('equipos')) {
