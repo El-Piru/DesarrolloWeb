@@ -70,6 +70,16 @@ function equipos() {
                 this.mensajeError = 'Es obligatorio completar todos los campos.';
                 return;
             }
+
+            const nombreLimpio = this.nuevoNombre.trim().toLowerCase();
+            const existe = this.$store.equipos.lista.some(
+                e => e.nombre.toLowerCase() === nombreLimpio
+            );
+            if (existe) {
+                this.mensajeError = `El club "${this.nuevoNombre.trim()}" ya existe.`;
+                return;
+            }
+
             const jugadores = this.nuevosJugadores.split(',').map(j => j.trim()).filter(j => j !== '');
             if (jugadores.length === 0) {
                 this.mensajeError = 'Debes ingresar al menos un jugador.';
@@ -97,6 +107,10 @@ function equipos() {
                 this.mensajeExito = `¡Club "${resultado.nombre}" agregado con éxito!`;
                 this.nuevoNombre = '';
                 this.nuevosJugadores = '';
+
+                setTimeout(() => {
+                    this.mensajeExito = '';
+                }, 4000);
             } catch (error) {
                 console.error('Error al crear equipo:', error);
                 this.mensajeError = 'No se pudo crear el club. Inténtelo más tarde.';
